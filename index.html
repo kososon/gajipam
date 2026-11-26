@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Payroll & PPh 21 v2.3.1 - PT Prima Anugerah Makmur</title>
+    <title>Payroll & PPh 21 v2.4.0 - PT Prima Anugerah Makmur</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
@@ -78,7 +78,7 @@
         .tab-btn.bg-blue-50 { background: var(--accent-soft); color: var(--accent-dark); box-shadow: inset 0 0 0 1px var(--accent-line); }
 
         /* Tabel */
-        .overflow-x-auto { max-height: 70vh; overflow: auto; scrollbar-width: thin; scrollbar-color: #D8D5C8 transparent; }
+        .overflow-x-auto { max-height: calc(100vh - 150px); overflow: auto; scrollbar-width: thin; scrollbar-color: #D8D5C8 transparent; }
         table thead { position: sticky; top: 0; z-index: 20; box-shadow: 0 1px 0 var(--border); }
         table thead th { position: sticky; top: 0; background-clip: padding-box; background: var(--surface-2) !important; color: var(--muted); font-weight: 600; letter-spacing: .02em; }
         table tbody tr { transition: background-color 120ms ease; }
@@ -106,6 +106,57 @@
                 padding: 10mm; box-sizing: border-box; border: none;
             }
         }
+
+        /* ===== Sidebar kiri ringkas + tombol P ===== */
+        #sidebar { width: 172px; flex: none; position: sticky; top: 0; height: 100vh; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 8px 8px 10px; overflow-y: auto; }
+        #nav-toggle { position: fixed; top: 8px; left: 8px; z-index: 60; cursor: pointer; border: 0; padding: 0; }
+        .sb-head { padding-left: 42px; min-height: 34px; display: flex; flex-direction: column; justify-content: center; margin-bottom: 10px; }
+        .sb-title { font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 12px; line-height: 1.15; color: var(--ink); }
+        .sb-sub { font-size: 9.5px; color: var(--muted); margin-top: 1px; }
+        .sb-nav { display: flex; flex-direction: column; gap: 1px; flex: 1; }
+        #sidebar .tab-btn { display: block; width: 100%; text-align: left; font-size: 12px; font-weight: 500; padding: 6px 10px; line-height: 1.25; white-space: normal; }
+        #sidebar .tab-btn.hidden { display: none; }
+        .sb-foot { border-top: 1px solid var(--border); padding-top: 8px; display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+        .sb-btn { font-size: 11px; font-weight: 600; text-align: left; padding: 5px 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--ink-2); }
+        .sb-btn:hover { background: var(--surface-2); }
+        .sb-user { font-size: 10px; font-weight: 600; text-transform: uppercase; color: var(--accent-dark); background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 8px; padding: 3px 7px; word-break: break-all; }
+        .sb-npwp { font-size: 9px; color: var(--muted); line-height: 1.3; }
+        body.nav-hidden #sidebar { display: none; }
+        body.nav-hidden main { padding-left: 52px; }
+        @media (max-width: 767px) { #sidebar { position: fixed; z-index: 55; left: 0; top: 0; box-shadow: 0 10px 40px rgba(20,20,19,.2); } }
+
+        /* ===== Pesangon: form + lembar A4 ===== */
+        .pes-layout { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 16px; align-items: start; }
+        @media (max-width: 1023px) { .pes-layout { grid-template-columns: 1fr; } }
+        .pes-stage { background: #E8E6DC; border-radius: 14px; padding: 14px; overflow: auto; max-height: calc(100vh - 40px); }
+        .pes-sheet { background: #fff; color: #141413; width: 210mm; min-height: 297mm; box-sizing: border-box; padding: 16mm 16mm; margin: 0 auto; box-shadow: 0 6px 24px rgba(61,57,41,.18); font-size: 12px; line-height: 1.5; zoom: var(--pes-zoom, 1); }
+        .pes-head { text-align: center; border-bottom: 2px solid #141413; padding-bottom: 8px; margin-bottom: 14px; }
+        .pes-co { font-weight: 700; font-size: 13px; letter-spacing: .04em; }
+        .pes-title { font-family: 'Source Serif 4', Georgia, serif; font-weight: 700; font-size: 17px; margin-top: 4px; }
+        .pes-sub { font-size: 11px; color: #6F6E68; }
+        .pes-id { border-collapse: collapse; margin-bottom: 12px; }
+        .pes-id td { padding: 1px 6px 1px 0; vertical-align: top; }
+        .pes-id td:first-child { width: 130px; }
+        .pes-bruto { display: flex; justify-content: space-between; background: #F5F4ED; border: 1px solid #E8E6DC; border-radius: 6px; padding: 8px 12px; font-size: 13px; margin-bottom: 12px; }
+        .pes-tbl { width: 100%; border-collapse: collapse; font-size: 11px; }
+        .pes-tbl th, .pes-tbl td { border: 1px solid #C9C6B8; padding: 5px 6px; text-align: right; }
+        .pes-tbl th { background: #F5F4ED; font-weight: 600; text-align: center; position: static; }
+        .pes-tbl th.l, .pes-tbl td.l { text-align: left; }
+        .pes-tbl td.r { text-align: right; font-weight: 700; }
+        .pes-tbl tfoot td { background: #FAF9F5; }
+        .pes-tbl tr.net td { background: #F8E9E1; font-size: 12.5px; }
+        .pes-note { margin-top: 14px; font-size: 11px; color: #3D3D3A; }
+        .pes-note ol { margin: 4px 0 0 18px; padding: 0; list-style: decimal; }
+        .pes-ttd { display: grid; grid-template-columns: 1fr 1fr; text-align: center; margin-top: 36px; }
+        .pes-ttd .role { font-weight: 600; }
+        .pes-ttd .sp { height: 64px; }
+        @media print {
+            #app-content { display: block !important; min-height: 0 !important; }
+            main { padding: 0 !important; }
+            #pesangon-print-area, #pesangon-print-area * { visibility: visible; }
+            #pesangon-print-area { position: absolute; left: 0; top: 0; width: 210mm; height: 275mm; min-height: 0; overflow: hidden; margin: 0; box-shadow: none; page: pes; zoom: 1 !important; }
+            @page pes { size: A4 portrait; margin: 0; }
+        }
     </style>
 </head>
 <body class="bg-slate-100 font-sans text-slate-800">
@@ -116,7 +167,7 @@
             <div class="text-center mb-6">
                 <span class="brand-mark mb-3">P</span>
                 <h1 class="text-2xl font-semibold text-slate-900">PT Prima Anugerah Makmur</h1>
-                <p class="text-xs text-slate-500 mt-1">Sistem Payroll & PPh 21 TER / Pasal 17 · v2.3.1</p>
+                <p class="text-xs text-slate-500 mt-1">Sistem Payroll & PPh 21 TER / Pasal 17 · v2.4.0</p>
             </div>
             <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
                 <div>
@@ -134,43 +185,35 @@
     </div>
 
     <!-- Main Application Wrapper -->
-    <div id="app-content" class="hidden min-h-screen flex flex-col">
-        <header class="bg-white border-b border-slate-200 no-print">
-            <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
-                <div class="flex items-center gap-3">
-                    <span class="brand-mark">P</span>
-                    <div>
-                        <h2 class="text-lg font-semibold text-slate-900">PT Prima Anugerah Makmur <span class="text-xs font-normal text-slate-500 ml-1 font-sans">v2.3.1</span></h2>
-                        <p class="text-xs text-slate-500">Payroll & Tax System · NPWP Pemotong: 02.101.399.5-212.000</p>
-                    </div>
-                </div>
-                <div class="flex items-center gap-3">
-                    <button onclick="downloadBackup()" class="text-xs border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5" title="Unduh seluruh data Firebase sebagai file JSON">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                        Backup Data
-                    </button>
-                    <span id="user-badge" class="bg-blue-100 text-blue-700 text-xs px-3 py-1 rounded-full border border-blue-200 font-semibold uppercase"></span>
-                    <button onclick="handleLogout()" class="text-xs border border-slate-200 hover:bg-slate-50 text-slate-600 px-3 py-1.5 rounded-lg transition">Logout</button>
-                </div>
+    <div id="app-content" class="hidden min-h-screen flex">
+        <button id="nav-toggle" onclick="toggleNav()" class="brand-mark no-print" title="Tampilkan / sembunyikan menu">P</button>
+        <aside id="sidebar" class="no-print">
+            <div class="sb-head">
+                <div class="sb-title">PT Prima Anugerah Makmur</div>
+                <div class="sb-sub">Payroll &amp; Tax · v2.4.0</div>
             </div>
-        </header>
-
-        <nav class="bg-white border-b border-slate-200 no-print">
-            <div class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto text-sm font-medium py-2">
-                <button onclick="switchTab('dashboard')" class="tab-btn px-4 py-2 rounded-lg hover:bg-slate-100 text-slate-700 active-tab bg-blue-50 text-blue-600 font-bold" id="btn-dashboard">Dashboard</button>
-                <button onclick="switchTab('karyawan')" class="tab-btn px-4 py-2 rounded-lg hover:bg-slate-100 text-slate-700" id="btn-karyawan">Data Karyawan</button>
-                <button onclick="switchTab('gaji')" class="tab-btn px-4 py-2 rounded-lg hover:bg-slate-100 text-slate-700" id="btn-gaji">Data Gaji & THR</button>
-                <button onclick="switchTab('pinjaman')" class="tab-btn px-4 py-2 rounded-lg hover:bg-slate-100 text-slate-700" id="btn-pinjaman">Data Pinjaman</button>
-                <button onclick="switchTab('lapor-pph')" class="tab-btn px-4 py-2 rounded-lg hover:bg-slate-100 text-slate-700" id="btn-lapor-pph">Lapor PPh 21 Bulanan</button>
-                <button onclick="switchTab('pph-akhir')" class="tab-btn px-4 py-2 rounded-lg hover:bg-slate-100 text-slate-700" id="btn-pph-akhir">PPh 21 Akhir Tahun</button>
-                <button onclick="switchTab('slip')" class="tab-btn px-4 py-2 rounded-lg hover:bg-slate-100 text-slate-700" id="btn-slip">Cetak Slip Gaji</button>
-                <button onclick="switchTab('direktur')" class="tab-btn px-4 py-2 rounded-lg hover:bg-slate-100 text-slate-700 superuser-only hidden" id="btn-direktur">Data Direktur & PT</button>
-                <button onclick="switchTab('audit')" class="tab-btn px-4 py-2 rounded-lg hover:bg-slate-100 text-slate-700 superuser-only hidden" id="btn-audit">Audit Log</button>
+            <nav class="sb-nav">
+                <button onclick="switchTab('dashboard')" class="tab-btn rounded-lg hover:bg-slate-100 text-slate-700 active-tab bg-blue-50 text-blue-600 font-bold" id="btn-dashboard">Dashboard</button>
+                <button onclick="switchTab('karyawan')" class="tab-btn rounded-lg hover:bg-slate-100 text-slate-700" id="btn-karyawan">Data Karyawan</button>
+                <button onclick="switchTab('gaji')" class="tab-btn rounded-lg hover:bg-slate-100 text-slate-700" id="btn-gaji">Data Gaji & THR</button>
+                <button onclick="switchTab('pinjaman')" class="tab-btn rounded-lg hover:bg-slate-100 text-slate-700" id="btn-pinjaman">Data Pinjaman</button>
+                <button onclick="switchTab('lapor-pph')" class="tab-btn rounded-lg hover:bg-slate-100 text-slate-700" id="btn-lapor-pph">Lapor PPh 21 Bulanan</button>
+                <button onclick="switchTab('pph-akhir')" class="tab-btn rounded-lg hover:bg-slate-100 text-slate-700" id="btn-pph-akhir">PPh 21 Akhir Tahun</button>
+                <button onclick="switchTab('slip')" class="tab-btn rounded-lg hover:bg-slate-100 text-slate-700" id="btn-slip">Cetak Slip Gaji</button>
+                <button onclick="switchTab('direktur')" class="tab-btn rounded-lg hover:bg-slate-100 text-slate-700 superuser-only hidden" id="btn-direktur">Data Direktur & PT</button>
+                <button onclick="switchTab('audit')" class="tab-btn rounded-lg hover:bg-slate-100 text-slate-700 superuser-only hidden" id="btn-audit">Audit Log</button>
+                <button onclick="switchTab('pesangon')" class="tab-btn rounded-lg hover:bg-slate-100 text-slate-700" id="btn-pesangon">PPh 21 Pesangon</button>
+            </nav>
+            <div class="sb-foot">
+                <button onclick="downloadBackup()" class="sb-btn" title="Unduh seluruh data Firebase sebagai file JSON">Backup Data</button>
+                <span id="user-badge" class="sb-user"></span>
+                <button onclick="handleLogout()" class="sb-btn">Logout</button>
+                <p class="sb-npwp">NPWP Pemotong: 02.101.399.5-212.000</p>
             </div>
-        </nav>
-
-        <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6">
-            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-6 flex flex-wrap justify-between items-center gap-4 no-print">
+        </aside>
+        <div id="content-wrap" class="flex-1 min-w-0">
+        <main class="w-full p-3 sm:p-4">
+            <div id="periode-bar" class="bg-white px-3 py-2 rounded-xl shadow-sm border border-slate-200 mb-3 flex flex-wrap justify-between items-center gap-3 no-print">
                 <div class="flex items-center gap-3 flex-wrap">
                     <label class="text-xs font-bold text-slate-500 uppercase">Periode Data:</label>
                     <select id="filter-periode-type" onchange="loadGlobalData()" class="border rounded px-3 py-1.5 text-sm bg-slate-50">
@@ -238,7 +281,7 @@
                 <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
                     <h3 class="font-semibold text-lg text-slate-800">Master Data Karyawan & Masa Kerja (A-Z)</h3>
                     <div class="flex items-center gap-2">
-                        <input type="text" id="search-karyawan" onkeyup="renderKaryawanTable()" placeholder="Cari nama karyawan..." class="border rounded-lg px-3 py-1.5 text-xs bg-white focus:ring-2 focus:ring-blue-500 outline-none w-48 sm:w-64">
+                        <input type="text" id="search-karyawan" onkeyup="renderKaryawanTable()" placeholder="Cari nama atau NIK..." class="border rounded-lg px-3 py-1.5 text-xs bg-white focus:ring-2 focus:ring-blue-500 outline-none w-48 sm:w-64">
                         <button onclick="openModalKaryawan()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-2 rounded-lg font-medium">+ Tambah Karyawan</button>
                     </div>
                 </div>
@@ -556,7 +599,74 @@
                 </div>
             </section>
 
+            <!-- TAB 10: PPh 21 PESANGON (hanya hitung, tidak disimpan) -->
+            <section id="tab-pesangon" class="tab-content hidden">
+                <div class="pes-layout">
+                    <div class="no-print bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+                        <h3 class="font-semibold text-lg text-slate-800">Perhitungan PPh 21 Pesangon</h3>
+                        <p class="text-[11px] text-slate-500 mb-3">Hanya untuk menghitung. Data di halaman ini tidak disimpan ke Firebase dan hilang saat halaman dimuat ulang.</p>
+                        <div class="space-y-2">
+                            <div><label class="text-xs font-semibold text-slate-600">Pilih karyawan (opsional)</label>
+                                <select id="pes-karyawan" onchange="fillPesFromKaryawan()" class="w-full border rounded p-2 text-sm bg-slate-50"></select></div>
+                            <div><label class="text-xs font-semibold text-slate-600">Nama</label>
+                                <input type="text" id="pes-nama" oninput="renderPesangon()" class="w-full border rounded p-2 text-sm"></div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div><label class="text-xs font-semibold text-slate-600">NIK / NPWP</label>
+                                    <input type="text" id="pes-nik" oninput="renderPesangon()" class="w-full border rounded p-2 text-sm"></div>
+                                <div><label class="text-xs font-semibold text-slate-600">Jabatan</label>
+                                    <input type="text" id="pes-jabatan" oninput="renderPesangon()" class="w-full border rounded p-2 text-sm"></div>
+                            </div>
+                            <div><label class="text-xs font-semibold text-slate-600">Tanggal Pembayaran</label>
+                                <input type="date" id="pes-tanggal" onchange="renderPesangon()" class="w-full border rounded p-2 text-sm"></div>
+                            <div><label class="text-xs font-semibold text-slate-600">Total Uang Pesangon Bruto (Rp)</label>
+                                <input type="text" id="pes-bruto" onkeyup="formatInputRibuan(this); renderPesangon()" class="w-full border rounded p-2 text-sm text-right font-bold text-blue-700" placeholder="Masukkan angka"></div>
+                        </div>
+                        <div class="flex gap-2 mt-4">
+                            <button onclick="window.print()" class="flex-1 bg-slate-800 text-white text-xs px-4 py-2 rounded-lg font-medium">Cetak / Simpan PDF (A4)</button>
+                            <button onclick="resetPesangon()" class="border text-xs px-3 py-2 rounded-lg font-medium">Reset</button>
+                        </div>
+                        <p class="text-[10px] text-slate-500 mt-3">Tarif mengikuti file kalkulator Anda (PP No. 68 Tahun 2009, final dan sekaligus): 0% s.d. Rp50 juta, 5% s.d. Rp100 juta, 15% s.d. Rp500 juta, 25% di atas Rp500 juta.</p>
+                    </div>
+                    <div class="pes-stage">
+                        <div id="pesangon-print-area" class="pes-sheet">
+                            <div class="pes-head">
+                                <div class="pes-co">PT PRIMA ANUGERAH MAKMUR</div>
+                                <div class="pes-title">PERHITUNGAN PPh PASAL 21 ATAS UANG PESANGON</div>
+                                <div class="pes-sub">Pemotongan Final &middot; Dibayarkan Sekaligus</div>
+                            </div>
+                            <table class="pes-id">
+                                <tr><td>Nama</td><td>:</td><td id="ps-nama">-</td></tr>
+                                <tr><td>NIK / NPWP</td><td>:</td><td id="ps-nik">-</td></tr>
+                                <tr><td>Jabatan</td><td>:</td><td id="ps-jabatan">-</td></tr>
+                                <tr><td>Tanggal Pembayaran</td><td>:</td><td id="ps-tanggal">-</td></tr>
+                            </table>
+                            <div class="pes-bruto"><span>Total Uang Pesangon Bruto</span><b id="ps-bruto">Rp 0</b></div>
+                            <table class="pes-tbl">
+                                <thead><tr><th class="l">Lapisan Tarif</th><th>Batas Minimum</th><th>Batas Maksimum</th><th>Nominal Kena Tarif</th><th>Tarif</th><th>PPh 21</th></tr></thead>
+                                <tbody id="ps-rows"></tbody>
+                                <tfoot>
+                                    <tr><td colspan="5" class="r">Total PPh 21 Final</td><td id="ps-total" class="r">Rp 0</td></tr>
+                                    <tr class="net"><td colspan="5" class="r">Pesangon Bersih Diterima</td><td id="ps-net" class="r">Rp 0</td></tr>
+                                </tfoot>
+                            </table>
+                            <div class="pes-note">
+                                <b>Catatan:</b>
+                                <ol>
+                                    <li>Pemotongan PPh 21 atas uang pesangon bersifat <b>FINAL</b> dan dibayarkan sekaligus, sehingga tidak digabung lagi dengan penghasilan gaji bulanan di SPT Tahunan.</li>
+                                    <li>Perhitungan berdasarkan lapisan tarif sesuai PP No. 68 Tahun 2009.</li>
+                                </ol>
+                            </div>
+                            <div class="pes-ttd">
+                                <div><div id="ps-kota-tgl">&nbsp;</div><div class="role">Direktur,</div><div class="sp"></div><b id="ps-dir">( - )</b></div>
+                                <div><div>&nbsp;</div><div class="role">Penerima,</div><div class="sp"></div><b id="ps-penerima">( - )</b></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
         </main>
+        </div>
     </div>
 
     <!-- Modal Pilihan Export BPA1 -->
@@ -724,6 +834,8 @@
 
     <script>
         /* =========================================================================
+           v2.4.0: menu di kiri (sidebar ringkas, tombol P untuk hide/tampil), data tampil penuh ke atas;
+                   pencarian karyawan nama atau NIK; menu baru PPh 21 Pesangon (hanya hitung, preview A4).
            v2.3.1: Export BPA1 punya pilihan: bulan berjalan / semua resign tahun terpilih / tahunan.
            v2.3.0: Export BPA1 XML (A1Bulk) sesuai template resmi DJP, NPWP/NITKU pemotong dari pengaturan.
            v2.2.1: Gross-Up lebih bayar -> tunjangan PPh 21 masa terakhir boleh negatif (koreksi),
@@ -746,7 +858,7 @@
                       berkurang otomatis; periode slip dari periode data; escape HTML (XSS);
                       login Firebase Auth (email) + login lama (hash) sementara.
            ========================================================================= */
-        const APP_VERSION = '2.3.1';
+        const APP_VERSION = '2.4.0';
 
         // ---- Login ----
         // Isi email superuser (akses tab Direktur & Audit) untuk login Firebase Auth.
@@ -1214,6 +1326,99 @@
             };
         }
 
+
+        // ---------- Sidebar & tombol P ----------
+        function applyNavState(hidden) {
+            document.body.classList.toggle('nav-hidden', !!hidden);
+        }
+        function toggleNav() {
+            const hidden = !document.body.classList.contains('nav-hidden');
+            applyNavState(hidden);
+            try { localStorage.setItem('navHidden', hidden ? '1' : '0'); } catch (e) { }
+        }
+        function initNavState() {
+            let saved = null;
+            try { saved = localStorage.getItem('navHidden'); } catch (e) { }
+            applyNavState(saved === null ? window.innerWidth < 768 : saved === '1');
+        }
+
+        // ---------- PPh 21 Pesangon (hanya hitung, tidak disimpan) ----------
+        const PESANGON_LAYERS = [
+            { label: 'Sampai dengan Rp 50 Juta', min: 0, max: 50000000, rate: 0 },
+            { label: 'Diatas Rp 50 Juta s.d Rp 100 Juta', min: 50000000, max: 100000000, rate: 0.05 },
+            { label: 'Diatas Rp 100 Juta s.d Rp 500 Juta', min: 100000000, max: 500000000, rate: 0.15 },
+            { label: 'Diatas Rp 500 Juta', min: 500000000, max: Infinity, rate: 0.25 }
+        ];
+
+        function calcPesangon(bruto) {
+            const b = Math.max(0, Number(bruto) || 0);
+            const rows = PESANGON_LAYERS.map((L, i) => {
+                const nominal = i === 0 ? Math.min(b, L.max) : Math.max(0, Math.min(b - L.min, L.max - L.min));
+                return { ...L, nominal, pph: Math.round(nominal * L.rate) };
+            });
+            const total = rows.reduce((s, r) => s + r.pph, 0);
+            return { bruto: b, rows, total, net: b - total };
+        }
+
+        function initPesangon() {
+            const sel = document.getElementById('pes-karyawan');
+            const keep = sel.value;
+            let opts = '<option value="">- ketik manual -</option>';
+            globalKaryawan.filter(k => k.arsip !== true).forEach(k => { opts += `<option value="${esc(k.id)}">${esc(k.nama)}</option>`; });
+            sel.innerHTML = opts;
+            if (keep && [...sel.options].some(o => o.value === keep)) sel.value = keep;
+            const d = document.getElementById('pes-tanggal');
+            if (!d.value) { const n = new Date(); d.value = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`; }
+            renderPesangon();
+        }
+
+        function fillPesFromKaryawan() {
+            const k = globalKaryawan.find(x => x.id === document.getElementById('pes-karyawan').value);
+            if (k) {
+                document.getElementById('pes-nama').value = k.nama || '';
+                document.getElementById('pes-nik').value = k.npwp || k.nik || '';
+                document.getElementById('pes-jabatan').value = k.jabatan || '';
+            }
+            renderPesangon();
+        }
+
+        function resetPesangon() {
+            ['pes-karyawan', 'pes-nama', 'pes-nik', 'pes-jabatan', 'pes-bruto', 'pes-tanggal'].forEach(id => { document.getElementById(id).value = ''; });
+            initPesangon();
+        }
+
+        function fitPesangonSheet() {
+            const stage = document.querySelector('.pes-stage'), sheet = document.getElementById('pesangon-print-area');
+            if (!stage || !sheet || stage.clientWidth === 0) return;
+            const sheetPx = 210 * 96 / 25.4;
+            sheet.style.setProperty('--pes-zoom', Math.min(1, (stage.clientWidth - 30) / sheetPx).toFixed(3));
+        }
+        window.addEventListener('resize', fitPesangonSheet);
+
+        function renderPesangon() {
+            fitPesangonSheet();
+            const rp = v => `Rp ${formatRibuan(v)}`;
+            const r = calcPesangon(cleanNumber(document.getElementById('pes-bruto').value));
+            const val = id => document.getElementById(id).value.trim();
+            const set = (id, t) => { document.getElementById(id).innerText = t; };
+            set('ps-nama', val('pes-nama') || '-'); set('ps-nik', val('pes-nik') || '-'); set('ps-jabatan', val('pes-jabatan') || '-');
+            const tg = val('pes-tanggal');
+            let tgText = '-', kotaTgl = ' ';
+            if (tg) {
+                const [y, m, d] = tg.split('-').map(Number);
+                tgText = `${d} ${BULAN_ID[m - 1]} ${y}`;
+                kotaTgl = `${globalDirektur.kota || 'Pekanbaru'}, ${tgText}`;
+            }
+            set('ps-tanggal', tgText); set('ps-kota-tgl', kotaTgl);
+            set('ps-bruto', rp(r.bruto));
+            document.getElementById('ps-rows').innerHTML = r.rows.map(x => `<tr>
+                <td class="l">${esc(x.label)}</td><td>${rp(x.min)}</td><td>${x.max === Infinity ? 'Tanpa batas' : rp(x.max)}</td>
+                <td>${rp(x.nominal)}</td><td>${(x.rate * 100).toFixed(0)}%</td><td>${rp(x.pph)}</td></tr>`).join('');
+            set('ps-total', rp(r.total)); set('ps-net', rp(r.net));
+            set('ps-dir', `( ${globalDirektur.nama || 'ABDUL HALEK'} )`);
+            set('ps-penerima', `( ${val('pes-nama') || '............................'} )`);
+        }
+
         // ---------- Autentikasi ----------
         function enterApp(name, role) {
             currentUser = { name: name, role: role };
@@ -1221,7 +1426,7 @@
             document.getElementById('app-content').classList.remove('hidden');
             document.getElementById('user-badge').innerText = `${name} (${role})`;
             if (role === 'SUPERUSER') document.querySelectorAll('.superuser-only').forEach(el => el.classList.remove('hidden'));
-            populateYearDropdown(); setDefaultPeriodeFilter(); syncDefaultWithholdingDate(); loadGlobalData();
+            initNavState(); populateYearDropdown(); setDefaultPeriodeFilter(); syncDefaultWithholdingDate(); loadGlobalData();
         }
 
         function showLoginError(msg) {
@@ -1270,6 +1475,9 @@
             document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('bg-blue-50', 'text-blue-600', 'font-bold'));
             document.getElementById(`tab-${tabId}`).classList.remove('hidden');
             document.getElementById(`btn-${tabId}`).classList.add('bg-blue-50', 'text-blue-600', 'font-bold');
+            const pb = document.getElementById('periode-bar');
+            if (pb) pb.style.display = (tabId === 'pesangon') ? 'none' : '';
+            if (tabId === 'pesangon') initPesangon();
             if (tabId === 'pph-akhir') renderPphAkhirTahunTable();
             if (tabId === 'slip') renderSlipGaji();
             if (tabId === 'audit') renderAuditLogs();
@@ -1664,7 +1872,14 @@
             const tbody = document.getElementById('table-karyawan-body');
             tbody.innerHTML = '';
             const searchQuery = (document.getElementById('search-karyawan')?.value || '').trim().toLowerCase();
-            const filteredList = globalKaryawan.filter(k => (k.nama || '').toLowerCase().includes(searchQuery))
+            const searchDigits = searchQuery.replace(/\D/g, '');
+            const filteredList = globalKaryawan.filter(k => {
+                if (!searchQuery) return true;
+                const nama = (k.nama || '').toLowerCase();
+                const nik = String(k.nik || '').toLowerCase();
+                const nikDigits = nik.replace(/\D/g, '');
+                return nama.includes(searchQuery) || nik.includes(searchQuery) || (searchDigits.length >= 2 && nikDigits.includes(searchDigits));
+            })
                 .sort((a, b) => (a.arsip === true ? 1 : 0) - (b.arsip === true ? 1 : 0));
             if (filteredList.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="9" class="p-4 text-center text-slate-500 font-semibold">Tidak ada karyawan yang cocok dengan pencarian.</td></tr>';
