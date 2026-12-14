@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Payroll & PPh 21 v2.4.0 - PT Prima Anugerah Makmur</title>
+    <title>Payroll & PPh 21 v2.8.0</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
@@ -116,6 +116,8 @@
         .sb-nav { display: flex; flex-direction: column; gap: 1px; flex: 1; }
         #sidebar .tab-btn { display: block; width: 100%; text-align: left; font-size: 12px; font-weight: 500; padding: 6px 10px; line-height: 1.25; white-space: normal; }
         #sidebar .tab-btn.hidden { display: none; }
+        #sidebar .tab-btn.sub { padding-left: 22px; font-size: 11.5px; }
+        .sb-group { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding: 7px 10px 2px; }
         .sb-foot { border-top: 1px solid var(--border); padding-top: 8px; display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
         .sb-btn { font-size: 11px; font-weight: 600; text-align: left; padding: 5px 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--ink-2); }
         .sb-btn:hover { background: var(--surface-2); }
@@ -166,8 +168,8 @@
         <div class="bg-white p-8 rounded-xl shadow-2xl w-full max-w-md border border-slate-200">
             <div class="text-center mb-6">
                 <span class="brand-mark mb-3">P</span>
-                <h1 class="text-2xl font-semibold text-slate-900">PT Prima Anugerah Makmur</h1>
-                <p class="text-xs text-slate-500 mt-1">Sistem Payroll & PPh 21 TER / Pasal 17 · v2.4.0</p>
+                <h1 class="text-2xl font-semibold text-slate-900">Payroll &amp; PPh 21</h1>
+                <p class="text-xs text-slate-500 mt-1">Sistem Payroll & PPh 21 TER / Pasal 17 · v2.8.0</p>
             </div>
             <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
                 <div>
@@ -189,18 +191,22 @@
         <button id="nav-toggle" onclick="toggleNav()" class="brand-mark no-print" title="Tampilkan / sembunyikan menu">P</button>
         <aside id="sidebar" class="no-print">
             <div class="sb-head">
-                <div class="sb-title">PT Prima Anugerah Makmur</div>
-                <div class="sb-sub">Payroll &amp; Tax · v2.4.0</div>
+                <div class="sb-title" id="sb-pt-name">Nama PT</div>
+                <div class="sb-sub">Payroll &amp; Tax · v2.8.0</div>
             </div>
             <nav class="sb-nav">
                 <button onclick="switchTab('dashboard')" class="tab-btn rounded-lg hover:bg-slate-100 text-slate-700 active-tab bg-blue-50 text-blue-600 font-bold" id="btn-dashboard">Dashboard</button>
                 <button onclick="switchTab('karyawan')" class="tab-btn rounded-lg hover:bg-slate-100 text-slate-700" id="btn-karyawan">Data Karyawan</button>
-                <button onclick="switchTab('gaji')" class="tab-btn rounded-lg hover:bg-slate-100 text-slate-700" id="btn-gaji">Data Gaji & THR</button>
+                <div class="sb-group">Data Gaji &amp; THR</div>
+                <button onclick="switchTab('gaji','BPMP')" class="tab-btn sub rounded-lg hover:bg-slate-100 text-slate-700" id="btn-gaji-BPMP">BPMP</button>
+                <button onclick="switchTab('gaji','BP21')" class="tab-btn sub rounded-lg hover:bg-slate-100 text-slate-700" id="btn-gaji-BP21">BP21</button>
                 <button onclick="switchTab('pinjaman')" class="tab-btn rounded-lg hover:bg-slate-100 text-slate-700" id="btn-pinjaman">Data Pinjaman</button>
-                <button onclick="switchTab('lapor-pph')" class="tab-btn rounded-lg hover:bg-slate-100 text-slate-700" id="btn-lapor-pph">Lapor PPh 21 Bulanan</button>
+                <div class="sb-group">Lapor PPh 21 Bulanan</div>
+                <button onclick="switchTab('lapor-pph','BPMP')" class="tab-btn sub rounded-lg hover:bg-slate-100 text-slate-700" id="btn-lapor-pph-BPMP">BPMP</button>
+                <button onclick="switchTab('lapor-pph','BP21')" class="tab-btn sub rounded-lg hover:bg-slate-100 text-slate-700" id="btn-lapor-pph-BP21">BP21</button>
                 <button onclick="switchTab('pph-akhir')" class="tab-btn rounded-lg hover:bg-slate-100 text-slate-700" id="btn-pph-akhir">PPh 21 Akhir Tahun</button>
                 <button onclick="switchTab('slip')" class="tab-btn rounded-lg hover:bg-slate-100 text-slate-700" id="btn-slip">Cetak Slip Gaji</button>
-                <button onclick="switchTab('direktur')" class="tab-btn rounded-lg hover:bg-slate-100 text-slate-700 superuser-only hidden" id="btn-direktur">Data Direktur & PT</button>
+                <button onclick="switchTab('direktur')" class="tab-btn rounded-lg hover:bg-slate-100 text-slate-700 superuser-only hidden" id="btn-direktur">Pengaturan PT</button>
                 <button onclick="switchTab('audit')" class="tab-btn rounded-lg hover:bg-slate-100 text-slate-700 superuser-only hidden" id="btn-audit">Audit Log</button>
                 <button onclick="switchTab('pesangon')" class="tab-btn rounded-lg hover:bg-slate-100 text-slate-700" id="btn-pesangon">PPh 21 Pesangon</button>
             </nav>
@@ -208,7 +214,8 @@
                 <button onclick="downloadBackup()" class="sb-btn" title="Unduh seluruh data Firebase sebagai file JSON">Backup Data</button>
                 <span id="user-badge" class="sb-user"></span>
                 <button onclick="handleLogout()" class="sb-btn">Logout</button>
-                <p class="sb-npwp">NPWP Pemotong: 02.101.399.5-212.000</p>
+                <p class="sb-npwp" id="sb-npwp-text">NPWP PT: -</p>
+                <p class="sb-npwp" id="sb-db-text">Database: -</p>
             </div>
         </aside>
         <div id="content-wrap" class="flex-1 min-w-0">
@@ -296,6 +303,8 @@
                                     <th class="p-3">Status Working</th>
                                     <th class="p-3">PTKP</th>
                                     <th class="p-3">Metode Pajak</th>
+                                    <th class="p-3">Jenis</th>
+                                    <th class="p-3">Lapor Bulan Ini</th>
                                     <th class="p-3">Mulai Kerja</th>
                                     <th class="p-3">Masa Kerja Akhir</th>
                                     <th class="p-3 text-right">Aksi</th>
@@ -313,8 +322,8 @@
                 <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm overflow-hidden">
                     <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
                         <div>
-                            <h3 class="font-semibold text-lg text-slate-800">Input & Edit Gaji Bulanan Per Periode (A-Z)</h3>
-                            <p class="text-xs text-slate-500">Nilai Dasar BPJS TK/Kes bulanan dapat disesuaikan manual & terkunci permanen per periode. Nilai PPh 21 yang dipotong ikut tersimpan saat menekan Simpan.</p>
+                            <h3 id="gaji-mode-title" class="font-semibold text-lg text-slate-800">Input & Edit Gaji Bulanan (A-Z)</h3>
+                            <p class="text-xs text-slate-500">Nilai Dasar BPJS TK/Kes bulanan dapat disesuaikan manual & terkunci permanen per periode. Nilai PPh 21 yang dipotong ikut tersimpan saat menekan Simpan. Hanya karyawan berstatus <b id="gaji-mode-badge">BPMP</b> pada periode ini yang tampil; status diubah di menu Data Karyawan (kolom Lapor Bulan Ini).</p>
                         </div>
                         <div class="flex items-center gap-2">
                             <input type="text" id="search-gaji" onkeyup="renderGajiTable()" placeholder="Cari nama karyawan..." class="border rounded-lg px-3 py-1.5 text-xs bg-white focus:ring-2 focus:ring-blue-500 outline-none w-48 sm:w-64">
@@ -332,17 +341,19 @@
                         <table class="w-full text-xs text-left border-collapse">
                             <thead class="bg-slate-100 uppercase text-slate-600 border-b font-bold">
                                 <tr>
+                                    <th class="p-2 border">NIK</th>
                                     <th class="p-2 border">KARYAWAN</th>
                                     <th class="p-2 border">GAJI POKOK</th>
                                     <th class="p-2 border bg-indigo-50 text-indigo-900">DASAR BPJS TK</th>
                                     <th class="p-2 border bg-teal-50 text-teal-900">DASAR BPJS KES</th>
-                                    <th class="p-2 border">T. JABATAN</th>
-                                    <th class="p-2 border">T. MAKAN</th>
-                                    <th class="p-2 border">T. PULSA/KDR</th>
+                                    <th class="p-2 border">T. TETAP</th>
+                                    <th class="p-2 border">T. TIDAK TETAP</th>
                                     <th class="p-2 border">T. LAIN-LAIN</th>
-                                    <th class="p-2 border">GRATIFIKASI</th>
+                                    <th class="p-2 border">PREMI</th>
+                                    <th class="p-2 border">BONUS</th>
                                     <th class="p-2 border">THR</th>
                                     <th class="p-2 border">POT. GAJI</th>
+                                    <th id="th-tgl-dokumen" class="p-2 border bg-amber-50 text-amber-900" style="display:none;">TGL DOKUMEN</th>
                                 </tr>
                             </thead>
                             <tbody id="table-gaji-body"></tbody>
@@ -398,29 +409,17 @@
             <section id="tab-lapor-pph" class="tab-content hidden">
                 <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
                     <div>
-                        <h3 class="font-semibold text-lg text-slate-800">Kalkulasi PPh 21 TER Bulanan & Export XML Coretax (A-Z)</h3>
-                        <p class="text-xs text-slate-500">Masa pajak terakhir (Desember / bulan resign) memakai tarif Pasal 17 dan dilaporkan lewat BPA1, sehingga tidak ikut di XML BPMP.</p>
+                        <h3 id="lapor-title" class="font-semibold text-lg text-slate-800">Lapor PPh 21 Bulanan & Export XML Coretax (A-Z)</h3>
+                        <p id="lapor-desc" class="text-xs text-slate-500"></p>
                     </div>
-                    <button onclick="exportToCoretaxXML()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-2 rounded-lg font-medium shadow transition">
-                        Export XML MmPayroll Coretax
+                    <button id="btn-export-lapor" onclick="exportLaporXML()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-2 rounded-lg font-medium shadow transition">
+                        Export XML
                     </button>
                 </div>
                 <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
                     <div class="overflow-x-auto">
                         <table class="w-full text-xs text-left">
-                            <thead class="bg-slate-50 uppercase text-slate-500 border-b">
-                                <tr>
-                                    <th class="p-3">Nama</th>
-                                    <th class="p-3">PTKP</th>
-                                    <th class="p-3">Metode</th>
-                                    <th class="p-3">Kategori TER</th>
-                                    <th class="p-3">Bruto THP</th>
-                                    <th class="p-3">BPJS Kena Pajak (JKK, JKM, Kes)</th>
-                                    <th class="p-3">Bruto Pajak</th>
-                                    <th class="p-3">Tarif TER</th>
-                                    <th class="p-3">PPh 21 Dipotong</th>
-                                </tr>
-                            </thead>
+                            <thead id="table-lapor-pph-head" class="bg-slate-50 uppercase text-slate-500 border-b"></thead>
                             <tbody id="table-lapor-pph-body"></tbody>
                             <tfoot id="table-lapor-pph-foot"></tfoot>
                         </table>
@@ -488,7 +487,7 @@
 
                 <div id="slip-print-area" class="bg-white p-6 rounded-xl border border-slate-300 max-w-2xl mx-auto text-xs leading-relaxed">
                     <div class="text-center border-b pb-3 mb-3">
-                        <h2 class="font-bold text-base uppercase">PT PRIMA ANUGERAH MAKMUR</h2>
+                        <h2 class="font-bold text-base uppercase" id="slip-pt-name">NAMA PT</h2>
                         <p class="text-slate-500">SLIP GAJI KARYAWAN - PERIODE <span id="slip-periode-text">-</span></p>
                     </div>
 
@@ -508,7 +507,8 @@
                             <p class="font-bold border-b mb-1">PENERIMAAN</p>
                             <div class="flex justify-between"><span>Gaji Pokok:</span><span id="slip-gaji-pokok">0</span></div>
                             <div class="flex justify-between"><span>Tunjangan:</span><span id="slip-tunjangan">0</span></div>
-                            <div class="flex justify-between" id="slip-gratifikasi-row"><span>Gratifikasi:</span><span id="slip-gratifikasi">0</span></div>
+                            <div class="flex justify-between" id="slip-premi-row"><span>Premi:</span><span id="slip-premi">0</span></div>
+                            <div class="flex justify-between" id="slip-gratifikasi-row"><span>Bonus:</span><span id="slip-gratifikasi">0</span></div>
                             <div class="flex justify-between" id="slip-thr-row"><span>THR:</span><span id="slip-thr">0</span></div>
                             <div class="flex justify-between font-semibold text-blue-700" id="slip-tunj-pajak-row" style="display:none;"><span id="slip-tunj-pajak-label">Tunjangan Pajak:</span><span id="slip-tunj-pajak">0</span></div>
                             <div class="flex justify-between font-bold text-emerald-700 bg-emerald-50 px-1 py-0.5 rounded" id="slip-lb-row" style="display:none;"><span>Pengembalian PPh 21 (LB):</span><span id="slip-lb-val">0</span></div>
@@ -535,7 +535,7 @@
                             <p id="slip-ttd-kota-tgl">Pekanbaru</p>
                             <p class="font-semibold">Direktur,</p>
                             <br><br><br>
-                            <p class="font-bold text-underline" id="slip-nama-direktur">( ABDUL HALEK )</p>
+                            <p class="font-bold text-underline" id="slip-nama-direktur">( - )</p>
                         </div>
                         <div>
                             <p><br></p>
@@ -547,18 +547,22 @@
                 </div>
             </section>
 
-            <!-- TAB 8: DATA DIREKTUR & PERUSAHAAN -->
+            <!-- TAB 8: PENGATURAN PT -->
             <section id="tab-direktur" class="tab-content hidden">
                 <div class="bg-white p-5 rounded-xl border max-w-md mx-auto shadow-sm">
-                    <h3 class="font-semibold text-lg text-slate-800 mb-4">Pengaturan Master Direktur & Perusahaan</h3>
+                    <h3 class="font-semibold text-lg text-slate-800 mb-4">Pengaturan PT</h3>
                     <form onsubmit="saveDirektur(event)" class="space-y-3">
                         <div>
-                            <label class="text-xs font-semibold text-slate-600">Nama Direktur</label>
-                            <input type="text" id="dir-nama" class="w-full border rounded p-2 text-sm" value="ABDUL HALEK" required>
+                            <label class="text-xs font-semibold text-slate-600">Nama PT (nama lengkap)</label>
+                            <input type="text" id="dir-namapt" class="w-full border rounded p-2 text-sm font-bold" placeholder="Contoh: PT Nama Perusahaan" required>
                         </div>
                         <div>
-                            <label class="text-xs font-semibold text-slate-600">NPWP Pemotong Perusahaan (16 digit)</label>
-                            <input type="text" id="dir-npwp" class="w-full border rounded p-2 text-sm bg-slate-50 font-bold" value="0210139952122000" required>
+                            <label class="text-xs font-semibold text-slate-600">Nama Direktur</label>
+                            <input type="text" id="dir-nama" class="w-full border rounded p-2 text-sm" required>
+                        </div>
+                        <div>
+                            <label class="text-xs font-semibold text-slate-600">NPWP PT (16 digit)</label>
+                            <input type="text" id="dir-npwp" class="w-full border rounded p-2 text-sm bg-slate-50 font-bold" placeholder="16 digit" required>
                         </div>
                         <div>
                             <label class="text-xs font-semibold text-slate-600">NITKU / ID TKU Pemotong (22 digit)</label>
@@ -569,7 +573,7 @@
                             <label class="text-xs font-semibold text-slate-600">Kota Penerbitan Slip</label>
                             <input type="text" id="dir-kota" class="w-full border rounded p-2 text-sm" value="Pekanbaru" required>
                         </div>
-                        <button type="submit" class="w-full bg-blue-600 text-white text-xs py-2 rounded-lg font-medium">Update Data Master Perusahaan</button>
+                        <button type="submit" class="w-full bg-blue-600 text-white text-xs py-2 rounded-lg font-medium">Simpan Pengaturan PT</button>
                     </form>
                 </div>
             </section>
@@ -604,7 +608,7 @@
                 <div class="pes-layout">
                     <div class="no-print bg-white rounded-xl border border-slate-200 shadow-sm p-4">
                         <h3 class="font-semibold text-lg text-slate-800">Perhitungan PPh 21 Pesangon</h3>
-                        <p class="text-[11px] text-slate-500 mb-3">Hanya untuk menghitung. Data di halaman ini tidak disimpan ke Firebase dan hilang saat halaman dimuat ulang.</p>
+                        <p class="text-[11px] text-slate-500 mb-3">Pilih karyawan, isi tanggal dan periode, lalu tekan Submit agar pesangon masuk Lapor PPh 21 BP21 pada bulan tersebut (kode 21-401-01, deemed 100%). Tombol Cetak tidak menyimpan apa pun.</p>
                         <div class="space-y-2">
                             <div><label class="text-xs font-semibold text-slate-600">Pilih karyawan (opsional)</label>
                                 <select id="pes-karyawan" onchange="fillPesFromKaryawan()" class="w-full border rounded p-2 text-sm bg-slate-50"></select></div>
@@ -617,7 +621,9 @@
                                     <input type="text" id="pes-jabatan" oninput="renderPesangon()" class="w-full border rounded p-2 text-sm"></div>
                             </div>
                             <div><label class="text-xs font-semibold text-slate-600">Tanggal Pembayaran</label>
-                                <input type="date" id="pes-tanggal" onchange="renderPesangon()" class="w-full border rounded p-2 text-sm"></div>
+                                <input type="date" id="pes-tanggal" onchange="onPesTanggalChange()" class="w-full border rounded p-2 text-sm"></div>
+                            <div><label class="text-xs font-semibold text-slate-600">Periode (bulan pelaporan BP21)</label>
+                                <input type="month" id="pes-periode" onchange="renderPesangon(); loadPesangonList()" class="w-full border rounded p-2 text-sm font-bold text-blue-700"></div>
                             <div><label class="text-xs font-semibold text-slate-600">Total Uang Pesangon Bruto (Rp)</label>
                                 <input type="text" id="pes-bruto" onkeyup="formatInputRibuan(this); renderPesangon()" class="w-full border rounded p-2 text-sm text-right font-bold text-blue-700" placeholder="Masukkan angka"></div>
                         </div>
@@ -625,12 +631,14 @@
                             <button onclick="window.print()" class="flex-1 bg-slate-800 text-white text-xs px-4 py-2 rounded-lg font-medium">Cetak / Simpan PDF (A4)</button>
                             <button onclick="resetPesangon()" class="border text-xs px-3 py-2 rounded-lg font-medium">Reset</button>
                         </div>
+                        <button onclick="submitPesangon()" id="btn-submit-pesangon" class="w-full mt-2 bg-blue-600 hover:bg-blue-700 text-white text-xs px-4 py-2 rounded-lg font-bold">Submit ke BP21 (periode terpilih)</button>
+                        <div id="pes-submitted" class="mt-4"></div>
                         <p class="text-[10px] text-slate-500 mt-3">Tarif mengikuti file kalkulator Anda (PP No. 68 Tahun 2009, final dan sekaligus): 0% s.d. Rp50 juta, 5% s.d. Rp100 juta, 15% s.d. Rp500 juta, 25% di atas Rp500 juta.</p>
                     </div>
                     <div class="pes-stage">
                         <div id="pesangon-print-area" class="pes-sheet">
                             <div class="pes-head">
-                                <div class="pes-co">PT PRIMA ANUGERAH MAKMUR</div>
+                                <div class="pes-co" id="ps-pt-name">NAMA PT</div>
                                 <div class="pes-title">PERHITUNGAN PPh PASAL 21 ATAS UANG PESANGON</div>
                                 <div class="pes-sub">Pemotongan Final &middot; Dibayarkan Sekaligus</div>
                             </div>
@@ -639,6 +647,7 @@
                                 <tr><td>NIK / NPWP</td><td>:</td><td id="ps-nik">-</td></tr>
                                 <tr><td>Jabatan</td><td>:</td><td id="ps-jabatan">-</td></tr>
                                 <tr><td>Tanggal Pembayaran</td><td>:</td><td id="ps-tanggal">-</td></tr>
+                                <tr><td>Periode</td><td>:</td><td id="ps-periode">-</td></tr>
                             </table>
                             <div class="pes-bruto"><span>Total Uang Pesangon Bruto</span><b id="ps-bruto">Rp 0</b></div>
                             <table class="pes-tbl">
@@ -727,6 +736,20 @@
                             <option value="Foreign">Foreign (WNA / WPLN)</option>
                         </select>
                     </div>
+                </div>
+                <div class="p-3 bg-slate-50 border rounded-lg grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs font-semibold text-slate-600">Jenis Penerima</label>
+                        <select id="kary-jenis" onchange="toggleJenisInput()" class="w-full border rounded p-2 text-sm bg-white">
+                            <option value="TETAP">Karyawan (TER · BPMP atau BP21 kode 21-100-01)</option>
+                            <option value="LEPAS">Pekerja Lepas (BP21 kode 21-100-20)</option>
+                        </select>
+                    </div>
+                    <div id="wrap-deemed">
+                        <label class="text-xs font-semibold text-slate-600">Deemed / DPP (%)</label>
+                        <input type="number" id="kary-deemed" min="1" max="100" step="0.01" value="50" class="w-full border rounded p-2 text-sm bg-white">
+                    </div>
+                    <p class="col-span-2 text-[10px] text-slate-500">Pekerja Lepas: tanpa BPJS, PTKP selalu TK/0, PPh 21 = tarif Pasal 17 atas DPP (bruto x deemed) disetahunkan. Selalu dilaporkan lewat BP21.</p>
                 </div>
                 <div class="p-3 bg-blue-50/50 border border-blue-200 rounded-lg space-y-3">
                     <div class="flex items-center gap-2">
@@ -832,8 +855,20 @@
         </div>
     </div>
 
+    <script src="firebase-config.js"></script>
     <script>
         /* =========================================================================
+           v2.8.0 (Tahap 4): konfigurasi Firebase dipindah ke firebase-config.js (satu PT = satu project); sidebar menampilkan
+                   nama database (projectId) agar tidak tertukar antar PT.
+           v2.7.0 (Tahap 3): menu Pengaturan PT (Nama PT, NPWP PT, Nama Direktur, NITKU, Kota); nama PT, NPWP, direktur
+                   tidak lagi tertulis tetap di judul, sidebar, slip, pesangon, rekap cetak, dan nama file (semua ikut pengaturan).
+           v2.6.0 (Tahap 2): menu Pesangon punya Periode + tombol Submit (disimpan per karyawan per periode, kode 21-401-01,
+                   deemed 100%); pesangon tampil di Lapor PPh 21 BP21 dan ikut XML BP21 walau karyawan berstatus BPMP;
+                   isian dokumen BP21 = Other / 0.
+           v2.5.0 (Tahap 1): struktur Data Gaji & THR baru (NIK, T. Tetap, T. Tidak Tetap, T. Lain-lain, Premi, Bonus, THR);
+                   status BPMP/BP21 per karyawan per bulan (default BPMP); Data Gaji & THR dan Lapor PPh 21 dipecah BPMP/BP21;
+                   jenis penerima Karyawan / Pekerja Lepas (BP21 21-100-20, deemed, TK/0, Pasal 17 disetahunkan);
+                   export XML BP21; semua tabel tarif dikumpulkan di blok KONFIGURASI TARIF.
            v2.4.0: menu di kiri (sidebar ringkas, tombol P untuk hide/tampil), data tampil penuh ke atas;
                    pencarian karyawan nama atau NIK; menu baru PPh 21 Pesangon (hanya hitung, preview A4).
            v2.3.1: Export BPA1 punya pilihan: bulan berjalan / semua resign tahun terpilih / tahunan.
@@ -858,7 +893,7 @@
                       berkurang otomatis; periode slip dari periode data; escape HTML (XSS);
                       login Firebase Auth (email) + login lama (hash) sementara.
            ========================================================================= */
-        const APP_VERSION = '2.4.0';
+        const APP_VERSION = '2.8.0';
 
         // ---- Login ----
         // Isi email superuser (akses tab Direktur & Audit) untuk login Firebase Auth.
@@ -870,25 +905,35 @@
             ADMIN:  { hash: '84c0f939436fd939d52bd7b1f1105e909d98d737497101d71c3671ba4b700827', role: 'ADMIN' }
         };
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyAn0GEPGWMEmDslzabkHR2DAnDFctHRjDw",
-            authDomain: "payroll-multisarana.firebaseapp.com",
-            projectId: "payroll-multisarana",
-            storageBucket: "payroll-multisarana.firebasestorage.app",
-            messagingSenderId: "222267264541",
-            appId: "1:222267264541:web:d175748e05ea7f5e5f80f4",
-            measurementId: "G-TWBFQCSGY5"
-        };
+        if (!window.FIREBASE_CONFIG || !window.FIREBASE_CONFIG.projectId || String(window.FIREBASE_CONFIG.projectId).indexOf('GANTI') === 0) {
+            document.body.innerHTML = '<div style="padding:32px;font-family:sans-serif;max-width:560px;margin:auto"><h2>Konfigurasi Firebase belum diisi</h2><p>File <b>firebase-config.js</b> tidak ditemukan atau masih berisi tulisan GANTI_. Ikuti PETUNJUK_PT_BARU.md.</p></div>';
+            throw new Error('firebase-config.js belum diisi');
+        }
+        const firebaseConfig = window.FIREBASE_CONFIG;
 
         firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
         const auth = firebase.auth();
 
+        /* =========================================================================
+           KONFIGURASI TARIF  (ubah angka di sini bila ada peraturan baru; jangan ubah tempat lain)
+           ========================================================================= */
         const BPJS_RATE = {
             TK: { JHT_KARYAWAN: 0.02, JHT_PERUSAHAAN: 0.037, JP_KARYAWAN: 0.01, JP_PERUSAHAAN: 0.02, JKK: 0.0054, JKK_LABEL: 'SESUAI RISIKO PERUSAHAAN', JKM: 0.003 },
             KES: { KARYAWAN: 0.01, PERUSAHAAN: 0.04 }
         };
 
+        // Lapisan tarif Pasal 17 UU PPh: [batas atas PKP, tarif]
+        const PASAL17_LAYERS = [[60000000, 0.05], [250000000, 0.15], [500000000, 0.25], [5000000000, 0.30], [Infinity, 0.35]];
+        const PTKP_DICT = {
+            'TK/0': 54000000, 'TK/1': 58500000, 'TK/2': 63000000, 'TK/3': 67500000,
+            'K/0': 58500000, 'K/1': 63000000, 'K/2': 67500000, 'K/3': 72000000
+        };
+        const MAX_DASAR_BPJS_KES = 12000000;
+        const MAX_BPJS_KES_TAMBAHAN = 5;
+        const BIAYA_JABATAN_RATE = 0.05;
+        const BIAYA_JABATAN_MAX_BULAN = 500000;
+        const BIAYA_JABATAN_MAX_TAHUN = 6000000;
         // Batas upah iuran JP naik tiap Maret (sumber: surat BPJS Ketenagakerjaan).
         const JP_CAP_TABLE = [
             ['2026-03', 11086300],
@@ -898,30 +943,46 @@
             ['2022-03', 9077600],
             ['0000-01', 8754600]
         ];
+
+        // Tarif efektif rata-rata bulanan (TER): per kategori [batas atas bruto sebulan, tarif]
+        const TER_TABLES = {
+    A: [[5400000,0],[5650000,.0025],[5950000,.005],[6300000,.0075],[6750000,.01],[7500000,.0125],[8550000,.015],[9650000,.0175],[10050000,.02],[10350000,.0225],[10700000,.025],[11050000,.03],[11600000,.035],[12500000,.04],[13750000,.05],[15100000,.06],[16950000,.07],[19750000,.08],[24150000,.09],[26450000,.10],[28000000,.11],[30050000,.12],[32400000,.13],[35400000,.14],[39100000,.15],[43850000,.16],[47800000,.17],[51400000,.18],[56300000,.19],[62200000,.20],[68600000,.21],[77500000,.22],[89000000,.23],[103000000,.24],[125000000,.25],[157000000,.26],[206000000,.27],[337000000,.28],[454000000,.29],[550000000,.30],[695000000,.31],[910000000,.32],[1400000000,.33],[Infinity,.34]],
+    B: [[6200000,0],[6500000,.0025],[6850000,.005],[7300000,.0075],[9200000,.01],[10750000,.015],[11250000,.02],[11600000,.025],[12600000,.03],[13600000,.04],[14950000,.05],[16400000,.06],[18450000,.07],[21850000,.08],[26000000,.09],[27700000,.10],[29350000,.11],[31450000,.12],[33950000,.13],[37100000,.14],[41100000,.15],[45800000,.16],[49500000,.17],[53800000,.18],[58500000,.19],[64000000,.20],[71000000,.21],[80000000,.22],[93000000,.23],[109000000,.24],[129000000,.25],[163000000,.26],[211000000,.27],[374000000,.28],[459000000,.29],[555000000,.30],[704000000,.31],[957000000,.32],[1405000000,.33],[Infinity,.34]],
+    C: [[6600000,0],[6950000,.0025],[7350000,.005],[7800000,.0075],[8850000,.01],[9800000,.0125],[10950000,.015],[11200000,.0175],[12050000,.02],[12950000,.03],[14150000,.04],[15550000,.05],[17050000,.06],[19500000,.07],[22700000,.08],[26600000,.09],[28100000,.10],[30100000,.11],[32600000,.12],[35400000,.13],[38900000,.14],[43000000,.15],[47400000,.16],[51200000,.17],[55800000,.18],[60400000,.19],[66700000,.20],[74500000,.21],[83200000,.22],[95600000,.23],[110000000,.24],[134000000,.25],[169000000,.26],[221000000,.27],[390000000,.28],[463000000,.29],[561000000,.30],[709000000,.31],[965000000,.32],[1419000000,.33],[Infinity,.34]]
+            };
+
+        // Lapisan tarif pesangon (PP 68/2009), final dan sekaligus
+        const PESANGON_LAYERS = [
+            { label: 'Sampai dengan Rp 50 Juta', min: 0, max: 50000000, rate: 0 },
+            { label: 'Diatas Rp 50 Juta s.d Rp 100 Juta', min: 50000000, max: 100000000, rate: 0.05 },
+            { label: 'Diatas Rp 100 Juta s.d Rp 500 Juta', min: 100000000, max: 500000000, rate: 0.15 },
+            { label: 'Diatas Rp 500 Juta', min: 500000000, max: Infinity, rate: 0.25 }
+        ];
+
+        // Kode objek pajak & isian default bukti potong
+        const KODE_OBJEK = { BPMP: '21-100-01', BP21_KARYAWAN: '21-100-01', BP21_LEPAS: '21-100-20', PESANGON: '21-401-01' };
+        const BP21_DOKUMEN_DEFAULT = { Document: 'Other', DocumentNumber: '0' };
+        const DEEMED_LEPAS_DEFAULT = 50;
+        const PTKP_LEPAS = 'TK/0';
+        /* ============================ AKHIR KONFIGURASI ============================ */
+
+
         function getMaxDasarJp(periode) {
             const p = normalizePeriode(periode) || '9999-12';
             for (const [from, cap] of JP_CAP_TABLE) { if (p >= from) return cap; }
             return JP_CAP_TABLE[JP_CAP_TABLE.length - 1][1];
         }
-        const MAX_DASAR_BPJS_KES = 12000000;
-        const MAX_BPJS_KES_TAMBAHAN = 5;
-        const BIAYA_JABATAN_RATE = 0.05;
-        const BIAYA_JABATAN_MAX_BULAN = 500000;
-        const BIAYA_JABATAN_MAX_TAHUN = 6000000;
 
-        const PTKP_DICT = {
-            'TK/0': 54000000, 'TK/1': 58500000, 'TK/2': 63000000, 'TK/3': 67500000,
-            'K/0': 58500000, 'K/1': 63000000, 'K/2': 67500000, 'K/3': 72000000
-        };
 
         let currentUser = null;
         let activeTab = 'dashboard';
         let globalKaryawan = [];
         let globalPayrollMap = {};
         let annualCache = {};
+        let globalPesangonMap = {};
         let globalPinjamanDocs = [];
         let globalPinjamanByKary = {};
-        let globalDirektur = { nama: "ABDUL HALEK", kota: "Pekanbaru", npwpPemotong: "0210139952122000", nitkuPemotong: "0210139952122000000000" };
+        let globalDirektur = { namaPT: "", nama: "", kota: "Pekanbaru", npwpPemotong: "", nitkuPemotong: "" };
         let loadSeq = 0;
 
         // ---------- Util umum ----------
@@ -954,6 +1015,17 @@
             };
         }
 
+        const NAMA_PT_KOSONG = 'NAMA PT BELUM DIISI';
+        function namaPT() { return (globalDirektur.namaPT || '').trim() || NAMA_PT_KOSONG; }
+        function namaFile() { return namaPT().replace(/[^A-Za-z0-9 ]/g, '').trim().replace(/\s+/g, '_') || 'PT'; }
+        function applyBranding() {
+            const nm = namaPT();
+            document.title = `Payroll & PPh 21 v${APP_VERSION} - ${nm}`;
+            const set = (id, t) => { const el = document.getElementById(id); if (el) el.innerText = t; };
+            set('sb-pt-name', nm); set('slip-pt-name', nm.toUpperCase()); set('ps-pt-name', nm.toUpperCase());
+            set('sb-npwp-text', `NPWP PT: ${formatNPWPDisplay(globalDirektur.npwpPemotong)}`);
+            set('sb-db-text', `Database: ${firebaseConfig.projectId}`);
+        }
         function normalizePeriode(value) { return value ? String(value).substring(0, 7) : ''; }
 
         function populateYearDropdown() {
@@ -1026,7 +1098,41 @@
             return { startMonth, endMonth, masaKerjaAktif: endMonth - startMonth + 1 };
         }
 
+        function getLaporStatus(k, periode) {
+            if (k.jenis === 'LEPAS') return 'BP21';
+            const v = (k.laporPerPeriode || {})[normalizePeriode(periode)];
+            return v === 'BP21' ? 'BP21' : 'BPMP';
+        }
+
+        function normPayroll(p) {
+            p = p || {};
+            const n = v => Number(v) || 0;
+            return {
+                ...p,
+                gajiPokok: n(p.gajiPokok),
+                tunjTetap: p.tunjTetap !== undefined ? n(p.tunjTetap) : n(p.tunjJab),
+                tunjTidakTetap: p.tunjTidakTetap !== undefined ? n(p.tunjTidakTetap) : n(p.tunjMakan) + n(p.tunjPulsa),
+                tunjLain: n(p.tunjLain), premi: n(p.premi),
+                bonus: p.bonus !== undefined ? n(p.bonus) : n(p.gratifikasi),
+                thr: n(p.thr), potGaji: n(p.potGaji)
+            };
+        }
+
+        function sumPenghasilan(p) {
+            const q = normPayroll(p);
+            return q.gajiPokok + q.tunjTetap + q.tunjTidakTetap + q.tunjLain + q.premi + q.bonus + q.thr;
+        }
+
+        // Pekerja lepas: DPP = bruto x deemed; disetahunkan x12; PTKP TK/0; tarif Pasal 17; dibagi 12.
+        function calcLepasPph(bruto, deemedPct) {
+            const dpp = Math.max(0, Number(bruto) || 0) * ((Number(deemedPct) || DEEMED_LEPAS_DEFAULT) / 100);
+            const pkp = Math.max(0, dpp * 12 - (PTKP_DICT[PTKP_LEPAS] || 54000000));
+            const pphBulan = calculatePajakPasal17Tahunan(pkp) / 12;
+            return { dpp, pph: Math.round(pphBulan), rate: dpp > 0 ? pphBulan / dpp : 0 };
+        }
+
         function isLastTaxMonthFor(kary, periode) {
+            if (kary.jenis === 'LEPAS') return false;
             const per = normalizePeriode(periode);
             const year = per.substring(0, 4);
             const emp = getEmploymentMonthsInYear(kary, year);
@@ -1049,7 +1155,7 @@
         }
 
         function formatNPWPDisplay(raw) {
-            if (!raw) return '02.101.399.5-212.000';
+            if (!raw) return '-';
             const clean = raw.replace(/\D/g, '');
             if (clean.length === 15) return `${clean.substring(0,2)}.${clean.substring(2,5)}.${clean.substring(5,8)}.${clean.substring(8,9)}-${clean.substring(9,12)}.${clean.substring(12,15)}`;
             if (clean.length === 16) return `${clean.substring(0,2)}.${clean.substring(2,5)}.${clean.substring(5,8)}.${clean.substring(8,9)}-${clean.substring(9,12)}.${clean.substring(12,16)}`;
@@ -1133,14 +1239,20 @@
         // ---------- Tarif ----------
         function getTerRateFull(category, bruto) {
             const x = Math.max(0, Number(bruto) || 0);
-            const tables = {
-                A: [[5400000,0],[5650000,.0025],[5950000,.005],[6300000,.0075],[6750000,.01],[7500000,.0125],[8550000,.015],[9650000,.0175],[10050000,.02],[10350000,.0225],[10700000,.025],[11050000,.03],[11600000,.035],[12500000,.04],[13750000,.05],[15100000,.06],[16950000,.07],[19750000,.08],[24150000,.09],[26450000,.10],[28000000,.11],[30050000,.12],[32400000,.13],[35400000,.14],[39100000,.15],[43850000,.16],[47800000,.17],[51400000,.18],[56300000,.19],[62200000,.20],[68600000,.21],[77500000,.22],[89000000,.23],[103000000,.24],[125000000,.25],[157000000,.26],[206000000,.27],[337000000,.28],[454000000,.29],[550000000,.30],[695000000,.31],[910000000,.32],[1400000000,.33],[Infinity,.34]],
-                B: [[6200000,0],[6500000,.0025],[6850000,.005],[7300000,.0075],[9200000,.01],[10750000,.015],[11250000,.02],[11600000,.025],[12600000,.03],[13600000,.04],[14950000,.05],[16400000,.06],[18450000,.07],[21850000,.08],[26000000,.09],[27700000,.10],[29350000,.11],[31450000,.12],[33950000,.13],[37100000,.14],[41100000,.15],[45800000,.16],[49500000,.17],[53800000,.18],[58500000,.19],[64000000,.20],[71000000,.21],[80000000,.22],[93000000,.23],[109000000,.24],[129000000,.25],[163000000,.26],[211000000,.27],[374000000,.28],[459000000,.29],[555000000,.30],[704000000,.31],[957000000,.32],[1405000000,.33],[Infinity,.34]],
-                C: [[6600000,0],[6950000,.0025],[7350000,.005],[7800000,.0075],[8850000,.01],[9800000,.0125],[10950000,.015],[11200000,.0175],[12050000,.02],[12950000,.03],[14150000,.04],[15550000,.05],[17050000,.06],[19500000,.07],[22700000,.08],[26600000,.09],[28100000,.10],[30100000,.11],[32600000,.12],[35400000,.13],[38900000,.14],[43000000,.15],[47400000,.16],[51200000,.17],[55800000,.18],[60400000,.19],[66700000,.20],[74500000,.21],[83200000,.22],[95600000,.23],[110000000,.24],[134000000,.25],[169000000,.26],[221000000,.27],[390000000,.28],[463000000,.29],[561000000,.30],[709000000,.31],[965000000,.32],[1419000000,.33],[Infinity,.34]]
-            };
-            const rows = tables[category] || tables.A;
+            const rows = TER_TABLES[category] || TER_TABLES.A;
             for (const [limit, rate] of rows) { if (x <= limit) return rate; }
             return 0.34;
+        }
+
+        function calculatePajakPasal17Tahunan(pkp) {
+            if (pkp <= 0) return 0;
+            const pkpRound = Math.floor(pkp / 1000) * 1000;
+            let tax = 0, prev = 0;
+            for (const [limit, rate] of PASAL17_LAYERS) {
+                if (pkpRound > prev) tax += (Math.min(pkpRound, limit) - prev) * rate;
+                prev = limit;
+            }
+            return tax;
         }
 
         function calculatePajakKaryawan(ptkp, brutoTanpaPajak, metode = 'NET') {
@@ -1163,18 +1275,7 @@
             return { category, rate, brutoPajakFinal: base, pph21: Math.max(0, base * rate), metode: 'NET' };
         }
 
-        function calculatePajakPasal17Tahunan(pkp) {
-            if (pkp <= 0) return 0;
-            let pkpRound = Math.floor(pkp / 1000) * 1000;
-            let tax = 0;
-            if (pkpRound > 0) { let t1 = Math.min(pkpRound, 60000000); tax += t1 * 0.05; }
-            if (pkpRound > 60000000) { let t2 = Math.min(pkpRound - 60000000, 190000000); tax += t2 * 0.15; }
-            if (pkpRound > 250000000) { let t3 = Math.min(pkpRound - 250000000, 250000000); tax += t3 * 0.25; }
-            if (pkpRound > 500000000) { let t4 = Math.min(pkpRound - 500000000, 4500000000); tax += t4 * 0.30; }
-            if (pkpRound > 5000000000) { let t5 = pkpRound - 5000000000; tax += t5 * 0.35; }
-            return tax;
-        }
-
+        
         function calculatePph21BagianTahun({ brutoSetahun, biayaJabatan, bpjsKarySetahun, ptkp, masaBulan, annualizePartYear = false, netoSebelumnya = 0 }) {
             const months = Math.max(1, Number(masaBulan) || 1);
             const netoSaatIni = Math.max(0, brutoSetahun - biayaJabatan - bpjsKarySetahun);
@@ -1192,7 +1293,7 @@
         }
 
         // ---------- Data payroll & BPJS ----------
-        function getPayrollData(karyId) { return globalPayrollMap[karyId] || { gajiPokok: 0, tunjJab: 0, tunjMakan: 0, tunjPulsa: 0, tunjLain: 0, gratifikasi: 0, thr: 0, potGaji: 0, bpjsTkBaseSnapshot: null, bpjsKesBaseSnapshot: null }; }
+        function getPayrollData(karyId) { return globalPayrollMap[karyId] || { gajiPokok: 0, tunjTetap: 0, tunjTidakTetap: 0, tunjLain: 0, premi: 0, bonus: 0, thr: 0, potGaji: 0, tglDokumen: '', bpjsTkBaseSnapshot: null, bpjsKesBaseSnapshot: null }; }
         function isBpjsTkActive(kary, selectedPeriod) { return !kary.bpjsTkStart || selectedPeriod >= kary.bpjsTkStart; }
         function isBpjsKesActive(kary, selectedPeriod) { return !kary.bpjsKesStart || selectedPeriod >= kary.bpjsKesStart; }
 
@@ -1263,30 +1364,35 @@
 
         function calcPeriod(k, periode, customPayroll = null) {
             const per = normalizePeriode(periode);
-            const p = customPayroll || getPayrollData(k.id);
-            const gp = Number(p.gajiPokok) || 0;
-            const tunjLainnya = (Number(p.tunjJab) || 0) + (Number(p.tunjMakan) || 0) + (Number(p.tunjPulsa) || 0) + (Number(p.tunjLain) || 0);
-            const gratifikasi = Number(p.gratifikasi) || 0;
-            const thr = Number(p.thr) || 0;
-            const potGaji = Number(p.potGaji) || 0;
-            const tunjSemua = tunjLainnya + gratifikasi + thr;
+            const p = normPayroll(customPayroll || getPayrollData(k.id));
+            const lepas = k.jenis === 'LEPAS';
+            const gp = p.gajiPokok;
+            const tunjLainnya = p.tunjTetap + p.tunjTidakTetap + p.tunjLain;
+            const premi = p.premi;
+            const gratifikasi = p.bonus;
+            const thr = p.thr;
+            const potGaji = p.potGaji;
+            const tunjSemua = tunjLainnya + premi + gratifikasi + thr;
 
-            const tk = getBpjsTkComponents(k, per, p);
-            const dasarKes = getDasarBpjsKes(k, per, p);
+            const tk = lepas ? { jht: 0, jkk: 0, jkm: 0, jp: 0 } : getBpjsTkComponents(k, per, p);
+            const dasarKes = lepas ? 0 : getDasarBpjsKes(k, per, p);
             const bpjsPersTk = (tk.jkk * BPJS_RATE.TK.JKK) + (tk.jkm * BPJS_RATE.TK.JKM);
             const bpjsPersKes = dasarKes * BPJS_RATE.KES.PERUSAHAAN;
             const bpjsKenaPajak = bpjsPersTk + bpjsPersKes;
             const brutoTHP = gp + tunjSemua;
             const brutoDasar = brutoTHP + bpjsKenaPajak;
 
-            const metode = k.pajakMetode || 'NET';
-            const aData = getAnnual(k.id, per);
+            const metode = lepas ? 'NET' : (k.pajakMetode || 'NET');
+            const aData = lepas ? null : getAnnual(k.id, per);
             const lastMonthByDate = isLastTaxMonthFor(k, per);
             const isLast = lastMonthByDate && !!aData && aData.lastTaxMonth === per && !aData.finalPayrollMissing;
             const pendingFinal = lastMonthByDate && !isLast;
 
-            let category = getTerCategory(k.ptkp), rate = 0, brutoPajakFinal = brutoDasar, pphMasa = 0;
-            if (isLast) {
+            let category = getTerCategory(k.ptkp), rate = 0, brutoPajakFinal = brutoDasar, pphMasa = 0, dpp = 0;
+            if (lepas) {
+                const L = calcLepasPph(brutoDasar, k.deemed);
+                category = 'LEPAS'; rate = L.rate; dpp = L.dpp; pphMasa = L.pph; brutoPajakFinal = brutoDasar;
+            } else if (isLast) {
                 brutoPajakFinal = aData.brutoPajakMasaTerakhir;
                 pphMasa = Number(aData.pph21MasaTerakhir || 0);
             } else {
@@ -1305,7 +1411,7 @@
             const bpjsJhtKary = tk.jht * BPJS_RATE.TK.JHT_KARYAWAN;
             const bpjsJpKary = tk.jp * BPJS_RATE.TK.JP_KARYAWAN;
             const bpjsTkKary = bpjsJhtKary + bpjsJpKary;
-            const bpjsKesTambahan = getBpjsKesTambahanTotal(k, per);
+            const bpjsKesTambahan = lepas ? 0 : getBpjsKesTambahanTotal(k, per);
             const cicilan = getCicilanPinjamanKaryawan(k.id, per);
 
             const totalPenerimaan = gp + tunjSemua + tunjPajak + lb;
@@ -1318,7 +1424,7 @@
             const setoranKes = dasarKes * (BPJS_RATE.KES.KARYAWAN + BPJS_RATE.KES.PERUSAHAAN) + bpjsKesTambahan;
 
             return {
-                p, gp, tunjLainnya, gratifikasi, thr, potGaji, tunjSemua, tk, dasarKes,
+                p, gp, tunjLainnya, gratifikasi, premi, bonus: gratifikasi, lepas, dpp, deemed: lepas ? (Number(k.deemed) || DEEMED_LEPAS_DEFAULT) : 100, thr, potGaji, tunjSemua, tk, dasarKes,
                 bpjsPersTk, bpjsPersKes, bpjsKenaPajak, brutoTHP, brutoDasar,
                 metode, category, rate, brutoPajakFinal, pphMasa, isLast, pendingFinal,
                 tunjPajak, potPajak, lb, bpjsKesKary, bpjsJhtKary, bpjsJpKary, bpjsTkKary,
@@ -1343,12 +1449,6 @@
         }
 
         // ---------- PPh 21 Pesangon (hanya hitung, tidak disimpan) ----------
-        const PESANGON_LAYERS = [
-            { label: 'Sampai dengan Rp 50 Juta', min: 0, max: 50000000, rate: 0 },
-            { label: 'Diatas Rp 50 Juta s.d Rp 100 Juta', min: 50000000, max: 100000000, rate: 0.05 },
-            { label: 'Diatas Rp 100 Juta s.d Rp 500 Juta', min: 100000000, max: 500000000, rate: 0.15 },
-            { label: 'Diatas Rp 500 Juta', min: 500000000, max: Infinity, rate: 0.25 }
-        ];
 
         function calcPesangon(bruto) {
             const b = Math.max(0, Number(bruto) || 0);
@@ -1369,7 +1469,68 @@
             if (keep && [...sel.options].some(o => o.value === keep)) sel.value = keep;
             const d = document.getElementById('pes-tanggal');
             if (!d.value) { const n = new Date(); d.value = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`; }
+            if (!document.getElementById('pes-periode').value) document.getElementById('pes-periode').value = getSelectedPeriode();
             renderPesangon();
+            loadPesangonList();
+        }
+
+        function onPesTanggalChange() {
+            const t = document.getElementById('pes-tanggal').value;
+            if (t) document.getElementById('pes-periode').value = t.substring(0, 7);
+            renderPesangon(); loadPesangonList();
+        }
+
+        async function submitPesangon() {
+            const id = document.getElementById('pes-karyawan').value;
+            const k = globalKaryawan.find(x => x.id === id);
+            const bruto = cleanNumber(document.getElementById('pes-bruto').value);
+            const periode = document.getElementById('pes-periode').value;
+            const tanggal = document.getElementById('pes-tanggal').value;
+            if (!k) { alert('Pilih karyawan dari daftar dulu (bukan ketik manual) supaya pesangon bisa masuk BP21.'); return; }
+            if (bruto <= 0) { alert('Isi Total Uang Pesangon Bruto.'); return; }
+            if (!periode) { alert('Isi Periode.'); return; }
+            if (!tanggal) { alert('Isi Tanggal Pembayaran.'); return; }
+            if (normalizeTin16(k.npwp || k.nik || '').length !== 16) { alert('NPWP/NIK pajak karyawan harus 16 digit. Perbaiki di Data Karyawan dulu.'); return; }
+            const r = calcPesangon(bruto);
+            const ref = db.collection('karyawan').doc(id).collection('pesangon').doc(periode);
+            try {
+                const ex = await ref.get();
+                if (ex.exists && ex.data().batal !== true && !confirm(`${k.nama} sudah punya pesangon periode ${periode} (Rp ${formatRibuan(ex.data().bruto)}). Timpa dengan Rp ${formatRibuan(bruto)}?`)) return;
+                if (!confirm(`Submit pesangon ${k.nama}?\n\nPeriode: ${labelPeriode(periode)}\nBruto: Rp ${formatRibuan(bruto)}\nPPh 21 final: Rp ${formatRibuan(r.total)}\n\nAkan masuk Lapor PPh 21 BP21 (kode ${KODE_OBJEK.PESANGON}).`)) return;
+                await ref.set({ periode, bruto, pph: r.total, net: r.net, tanggal, kodeObjek: KODE_OBJEK.PESANGON, deemed: 100, batal: false, submittedAt: new Date().toISOString(), submittedBy: currentUser ? currentUser.name : '' });
+                await logAudit('SUBMIT_PESANGON', `Pesangon ${k.nama} periode ${periode}: bruto Rp ${formatRibuan(bruto)}, PPh Rp ${formatRibuan(r.total)}`);
+                alert('Pesangon tersimpan dan masuk BP21 periode ' + periode + '.');
+                await loadGlobalData();
+                loadPesangonList();
+            } catch (err) { console.error(err); alert('Gagal menyimpan pesangon: ' + err.message); }
+        }
+
+        async function loadPesangonList() {
+            const box = document.getElementById('pes-submitted');
+            const periode = document.getElementById('pes-periode').value;
+            if (!box) return;
+            if (!periode) { box.innerHTML = ''; return; }
+            box.innerHTML = '<p class="text-[11px] text-slate-500">Memuat...</p>';
+            try {
+                const rows = [];
+                await Promise.all(globalKaryawan.filter(k => k.arsip !== true).map(async k => {
+                    const d = await db.collection('karyawan').doc(k.id).collection('pesangon').doc(periode).get();
+                    if (d.exists && d.data().batal !== true) rows.push({ k, d: d.data() });
+                }));
+                rows.sort((a, b) => (a.k.nama || '').localeCompare(b.k.nama || ''));
+                box.innerHTML = `<p class="text-[11px] font-bold text-slate-600 mb-1">Pesangon tersubmit periode ${esc(labelPeriode(periode))}</p>` + (rows.length
+                    ? rows.map(({ k, d }) => `<div class="flex items-center justify-between text-[11px] border rounded p-1.5 mb-1"><span><b>${esc(k.nama)}</b> · Rp ${formatRibuan(d.bruto)} · PPh Rp ${formatRibuan(d.pph)}</span><button onclick="batalkanPesangon('${k.id}','${esc(periode)}')" class="text-red-600 font-semibold hover:underline">Batalkan</button></div>`).join('')
+                    : '<p class="text-[11px] text-slate-500">Belum ada.</p>');
+            } catch (err) { box.innerHTML = '<p class="text-[11px] text-red-600">Gagal memuat daftar.</p>'; }
+        }
+
+        async function batalkanPesangon(id, periode) {
+            const k = globalKaryawan.find(x => x.id === id);
+            if (!k || !confirm(`Batalkan pesangon ${k.nama} periode ${periode}? Data tidak dihapus, hanya ditandai batal dan tidak ikut BP21.`)) return;
+            await db.collection('karyawan').doc(id).collection('pesangon').doc(periode).update({ batal: true, batalAt: new Date().toISOString(), batalBy: currentUser ? currentUser.name : '' });
+            await logAudit('BATAL_PESANGON', `Membatalkan pesangon ${k.nama} periode ${periode}`);
+            await loadGlobalData();
+            loadPesangonList();
         }
 
         function fillPesFromKaryawan() {
@@ -1383,7 +1544,7 @@
         }
 
         function resetPesangon() {
-            ['pes-karyawan', 'pes-nama', 'pes-nik', 'pes-jabatan', 'pes-bruto', 'pes-tanggal'].forEach(id => { document.getElementById(id).value = ''; });
+            ['pes-karyawan', 'pes-nama', 'pes-nik', 'pes-jabatan', 'pes-bruto', 'pes-tanggal', 'pes-periode'].forEach(id => { document.getElementById(id).value = ''; });
             initPesangon();
         }
 
@@ -1411,11 +1572,12 @@
             }
             set('ps-tanggal', tgText); set('ps-kota-tgl', kotaTgl);
             set('ps-bruto', rp(r.bruto));
+            const ppr = val('pes-periode'); set('ps-periode', ppr ? labelPeriode(ppr) : '-');
             document.getElementById('ps-rows').innerHTML = r.rows.map(x => `<tr>
                 <td class="l">${esc(x.label)}</td><td>${rp(x.min)}</td><td>${x.max === Infinity ? 'Tanpa batas' : rp(x.max)}</td>
                 <td>${rp(x.nominal)}</td><td>${(x.rate * 100).toFixed(0)}%</td><td>${rp(x.pph)}</td></tr>`).join('');
             set('ps-total', rp(r.total)); set('ps-net', rp(r.net));
-            set('ps-dir', `( ${globalDirektur.nama || 'ABDUL HALEK'} )`);
+            set('ps-dir', `( ${globalDirektur.nama || '..........................'} )`);
             set('ps-penerima', `( ${val('pes-nama') || '............................'} )`);
         }
 
@@ -1469,15 +1631,22 @@
             }
         });
 
-        function switchTab(tabId) {
+        function switchTab(tabId, mode) {
             activeTab = tabId;
+            if (tabId === 'gaji' && mode) gajiMode = mode;
+            if (tabId === 'lapor-pph' && mode) laporMode = mode;
+            const curMode = tabId === 'gaji' ? gajiMode : (tabId === 'lapor-pph' ? laporMode : null);
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
             document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('bg-blue-50', 'text-blue-600', 'font-bold'));
             document.getElementById(`tab-${tabId}`).classList.remove('hidden');
-            document.getElementById(`btn-${tabId}`).classList.add('bg-blue-50', 'text-blue-600', 'font-bold');
+            const btn = document.getElementById(curMode ? `btn-${tabId}-${curMode}` : `btn-${tabId}`);
+            if (btn) btn.classList.add('bg-blue-50', 'text-blue-600', 'font-bold');
             const pb = document.getElementById('periode-bar');
             if (pb) pb.style.display = (tabId === 'pesangon') ? 'none' : '';
             if (tabId === 'pesangon') initPesangon();
+            if (tabId === 'gaji') renderGajiTable();
+            if (tabId === 'lapor-pph') renderLaporPPhTable();
+            if (tabId === 'karyawan') renderKaryawanTable();
             if (tabId === 'pph-akhir') renderPphAkhirTahunTable();
             if (tabId === 'slip') renderSlipGaji();
             if (tabId === 'audit') renderAuditLogs();
@@ -1515,7 +1684,7 @@
                 const obj = await buildBackupObject();
                 const d = new Date();
                 const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}_${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`;
-                downloadBlob(JSON.stringify(obj, null, 2), `Backup_Payroll_PT_PAM_${stamp}.json`, 'application/json;charset=UTF-8');
+                downloadBlob(JSON.stringify(obj, null, 2), `Backup_Payroll_${namaFile()}_${stamp}.json`, 'application/json;charset=UTF-8');
                 await logAudit('BACKUP_DATA', `Unduh backup: ${obj.karyawan.length} karyawan, ${obj.pinjaman.length} pinjaman`);
                 if (!silent) alert(`Backup berhasil diunduh (${obj.karyawan.length} karyawan, ${obj.pinjaman.length} data pinjaman). Simpan file ini di tempat aman.`);
                 return true;
@@ -1548,6 +1717,15 @@
             }));
             if (seq !== loadSeq) return;
             globalPayrollMap = newPayrollMap;
+            try {
+                const pm = {};
+                await Promise.all(globalKaryawan.filter(k => k.arsip !== true).map(async k => {
+                    const d = await db.collection('karyawan').doc(k.id).collection('pesangon').doc(periode).get();
+                    if (d.exists && d.data().batal !== true) pm[k.id] = d.data();
+                }));
+                if (seq !== loadSeq) return;
+                globalPesangonMap = pm;
+            } catch (err) { console.error('Gagal memuat pesangon:', err); globalPesangonMap = {}; }
 
             try {
                 const pinjamSnap = await db.collection('pinjaman').get();
@@ -1566,12 +1744,14 @@
                 const dirDoc = await db.collection('settings').doc('direktur').get();
                 if (dirDoc.exists) {
                     globalDirektur = dirDoc.data();
-                    document.getElementById('dir-nama').value = globalDirektur.nama || 'ABDUL HALEK';
-                    document.getElementById('dir-npwp').value = globalDirektur.npwpPemotong || '0210139952122000';
+                    document.getElementById('dir-namapt').value = globalDirektur.namaPT || '';
+                    document.getElementById('dir-nama').value = globalDirektur.nama || '';
+                    document.getElementById('dir-npwp').value = globalDirektur.npwpPemotong || '';
                     document.getElementById('dir-nitku').value = globalDirektur.nitkuPemotong || '';
                     document.getElementById('dir-kota').value = globalDirektur.kota || 'Pekanbaru';
                 }
             } catch (err) { console.error("Gagal memuat data direktur:", err); }
+            applyBranding();
 
             try { await ensureAnnualForPeriode(periode); } catch (err) { console.error('Gagal hitung tahunan:', err); }
             if (seq !== loadSeq) return;
@@ -1773,6 +1953,8 @@
                 document.getElementById('kary-end').value = k.endKerja || '';
                 document.getElementById('kary-ptkp').value = k.ptkp || 'TK/0';
                 document.getElementById('kary-pajak-metode').value = k.pajakMetode || 'NET';
+                document.getElementById('kary-jenis').value = k.jenis === 'LEPAS' ? 'LEPAS' : 'TETAP';
+                document.getElementById('kary-deemed').value = k.deemed || DEEMED_LEPAS_DEFAULT;
                 document.getElementById('kary-pajak-subjektif-bagian-tahun').checked = (k.pajakSubjektifBagianTahun === true);
                 document.getElementById('kary-bpjs-tk-auto').checked = (k.bpjsTkAuto !== false);
                 document.getElementById('kary-bpjs-tk-base').value = formatRibuan(k.bpjsTkBase || 0);
@@ -1792,6 +1974,8 @@
                 document.getElementById('kary-is-active').checked = true;
                 document.getElementById('kary-ptkp').value = "TK/0";
                 document.getElementById('kary-pajak-metode').value = "NET";
+                document.getElementById('kary-jenis').value = 'TETAP';
+                document.getElementById('kary-deemed').value = DEEMED_LEPAS_DEFAULT;
                 document.getElementById('kary-pajak-subjektif-bagian-tahun').checked = false;
                 document.getElementById('kary-bpjs-tk-auto').checked = true;
                 document.getElementById('kary-bpjs-tk-start').value = currPeriode;
@@ -1799,7 +1983,12 @@
                 document.getElementById('kary-bpjs-kes-start').value = currPeriode;
                 addBpjsKesTambahanRow(0, currPeriode);
             }
-            toggleActiveStatusInput(); toggleModalBpjsInputs();
+            toggleActiveStatusInput(); toggleModalBpjsInputs(); toggleJenisInput();
+        }
+
+        function toggleJenisInput() {
+            const lepas = document.getElementById('kary-jenis').value === 'LEPAS';
+            document.getElementById('wrap-deemed').style.display = lepas ? 'block' : 'none';
         }
 
         function closeModalKaryawan() {
@@ -1826,7 +2015,9 @@
                 startKerja: startKerja,
                 isActive: isActive,
                 endKerja: isActive ? null : endKerjaInput,
-                ptkp: document.getElementById('kary-ptkp').value,
+                jenis: document.getElementById('kary-jenis').value,
+                deemed: Math.min(100, Math.max(1, Number(document.getElementById('kary-deemed').value) || DEEMED_LEPAS_DEFAULT)),
+                ptkp: document.getElementById('kary-jenis').value === 'LEPAS' ? PTKP_LEPAS : document.getElementById('kary-ptkp').value,
                 pajakMetode: document.getElementById('kary-pajak-metode').value,
                 pajakSubjektifBagianTahun: document.getElementById('kary-pajak-subjektif-bagian-tahun').checked,
                 penghasilanSebelumnya: modalPrevMap,
@@ -1868,6 +2059,27 @@
             loadGlobalData();
         }
 
+        function laporCellHtml(k, arsip) {
+            const periode = getSelectedPeriode();
+            if (arsip || !isKaryawanActiveInPeriode(k, periode)) return '<span class="text-slate-400">-</span>';
+            if (k.jenis === 'LEPAS') return '<span class="bg-slate-100 border px-2 py-0.5 rounded font-bold">BP21</span>';
+            const st = getLaporStatus(k, periode);
+            return `<select onchange="setLaporStatus('${k.id}', this.value)" class="border rounded px-1 py-0.5 text-xs font-bold ${st === 'BP21' ? 'text-amber-700 bg-amber-50' : 'text-blue-700 bg-blue-50'}">
+                <option value="BPMP" ${st === 'BPMP' ? 'selected' : ''}>BPMP</option>
+                <option value="BP21" ${st === 'BP21' ? 'selected' : ''}>BP21</option></select>`;
+        }
+
+        async function setLaporStatus(id, value) {
+            const k = globalKaryawan.find(x => x.id === id);
+            if (!k) return;
+            const periode = getSelectedPeriode();
+            try {
+                await db.collection('karyawan').doc(id).set({ laporPerPeriode: { [periode]: value === 'BP21' ? 'BP21' : 'BPMP' } }, { merge: true });
+                await logAudit('STATUS_LAPOR', `${k.nama}: periode ${periode} dilaporkan lewat ${value}`);
+                await loadGlobalData();
+            } catch (err) { alert('Gagal mengubah status: ' + err.message); renderKaryawanTable(); }
+        }
+
         function renderKaryawanTable() {
             const tbody = document.getElementById('table-karyawan-body');
             tbody.innerHTML = '';
@@ -1882,7 +2094,7 @@
             })
                 .sort((a, b) => (a.arsip === true ? 1 : 0) - (b.arsip === true ? 1 : 0));
             if (filteredList.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="9" class="p-4 text-center text-slate-500 font-semibold">Tidak ada karyawan yang cocok dengan pencarian.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="11" class="p-4 text-center text-slate-500 font-semibold">Tidak ada karyawan yang cocok dengan pencarian.</td></tr>';
                 return;
             }
             let html = '';
@@ -1903,6 +2115,8 @@
                     <td class="p-3">${statusBadge}</td>
                     <td class="p-3"><span class="bg-slate-100 px-2 py-0.5 rounded border">${esc(k.ptkp)}</span></td>
                     <td class="p-3"><span class="bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-bold border border-blue-200">${metode}</span></td>
+                    <td class="p-3">${k.jenis === 'LEPAS' ? '<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">LEPAS ' + esc(k.deemed || DEEMED_LEPAS_DEFAULT) + '%</span>' : 'Karyawan'}</td>
+                    <td class="p-3">${laporCellHtml(k, arsip)}</td>
                     <td class="p-3 text-slate-600 font-semibold">${esc(k.startKerja || '-')}</td>
                     <td class="p-3 font-bold bg-slate-50 px-2 py-1 rounded border">${esc(k.endKerja || 'MASIH AKTIF')}</td>
                     <td class="p-3 text-right flex justify-end gap-3">${aksi}</td>
@@ -1912,33 +2126,49 @@
         }
 
         // ---------- Gaji & THR ----------
+        let gajiMode = 'BPMP';
+        let laporMode = 'BPMP';
+
+        function karyawanForGaji(periode) {
+            return globalKaryawan.filter(k => isKaryawanActiveInPeriode(k, periode) && getLaporStatus(k, periode) === gajiMode);
+        }
+
         function renderGajiTable() {
             const tbody = document.getElementById('table-gaji-body');
             tbody.innerHTML = '';
             const periode = getSelectedPeriode();
+            const isBp21 = gajiMode === 'BP21';
+            document.getElementById('gaji-mode-title').innerText = `Data Gaji & THR · ${gajiMode} (A-Z)`;
+            document.getElementById('gaji-mode-badge').innerText = gajiMode;
+            document.getElementById('th-tgl-dokumen').style.display = isBp21 ? '' : 'none';
+            const cols = isBp21 ? 13 : 12;
             const searchQuery = (document.getElementById('search-gaji')?.value || '').trim().toLowerCase();
-            const activeKaryawan = globalKaryawan.filter(k => isKaryawanActiveInPeriode(k, periode) && (k.nama || '').toLowerCase().includes(searchQuery));
-            if (activeKaryawan.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="11" class="p-4 text-center text-slate-500 font-semibold">Tidak ada karyawan aktif yang cocok dengan pencarian.</td></tr>';
+            const list = karyawanForGaji(periode).filter(k => (k.nama || '').toLowerCase().includes(searchQuery) || String(k.nik || '').toLowerCase().includes(searchQuery));
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="${cols}" class="p-4 text-center text-slate-500 font-semibold">Tidak ada karyawan ${gajiMode} pada periode ini (status diatur di Data Karyawan).</td></tr>`;
                 return;
             }
+            const inp = (id, v, extra = '') => `<input type="text" value="${formatRibuan(v || 0)}" onkeyup="formatInputRibuan(this)" class="w-24 border rounded p-1 text-right ${extra}" id="${id}">`;
             let html = '';
-            activeKaryawan.forEach(k => {
-                const p = getPayrollData(k.id);
+            list.forEach(k => {
+                const p = normPayroll(getPayrollData(k.id));
+                const lepas = k.jenis === 'LEPAS';
                 const tkComp = getBpjsTkComponents(k, periode);
                 const kesBaseVal = getDasarBpjsKes(k, periode);
                 html += `<tr class="border-b bg-white font-semibold transition-colors duration-100">
-                    <td class="p-2 border font-bold text-slate-800">${esc(k.nama)}</td>
-                    <td class="p-2 border"><input type="text" value="${formatRibuan(p.gajiPokok || 0)}" onkeyup="formatInputRibuan(this)" class="w-24 border rounded p-1 text-right" id="gp-${k.id}"></td>
-                    <td class="p-2 border bg-indigo-50/50"><input type="text" value="${formatRibuan(tkComp.jht)}" onkeyup="formatInputRibuan(this)" class="w-24 border border-indigo-200 rounded p-1 text-right font-bold text-indigo-700 bg-white" id="bpjs-tk-base-${k.id}"></td>
-                    <td class="p-2 border bg-teal-50/50"><input type="text" value="${formatRibuan(kesBaseVal)}" onkeyup="formatInputRibuan(this)" class="w-24 border border-teal-200 rounded p-1 text-right font-bold text-teal-700 bg-white" id="bpjs-kes-base-${k.id}"></td>
-                    <td class="p-2 border"><input type="text" value="${formatRibuan(p.tunjJab || 0)}" onkeyup="formatInputRibuan(this)" class="w-20 border rounded p-1 text-right" id="tj-${k.id}"></td>
-                    <td class="p-2 border"><input type="text" value="${formatRibuan(p.tunjMakan || 0)}" onkeyup="formatInputRibuan(this)" class="w-20 border rounded p-1 text-right" id="tm-${k.id}"></td>
-                    <td class="p-2 border"><input type="text" value="${formatRibuan(p.tunjPulsa || 0)}" onkeyup="formatInputRibuan(this)" class="w-20 border rounded p-1 text-right" id="tp-${k.id}"></td>
-                    <td class="p-2 border"><input type="text" value="${formatRibuan(p.tunjLain || 0)}" onkeyup="formatInputRibuan(this)" class="w-20 border rounded p-1 text-right text-blue-600" id="tl-${k.id}"></td>
-                    <td class="p-2 border"><input type="text" value="${formatRibuan(p.gratifikasi || 0)}" onkeyup="formatInputRibuan(this)" class="w-20 border rounded p-1 text-right" id="gr-${k.id}"></td>
-                    <td class="p-2 border"><input type="text" value="${formatRibuan(p.thr || 0)}" onkeyup="formatInputRibuan(this)" class="w-20 border rounded p-1 text-right" id="thr-${k.id}"></td>
-                    <td class="p-2 border"><input type="text" value="${formatRibuan(p.potGaji || 0)}" onkeyup="formatInputRibuan(this)" class="w-20 border rounded p-1 text-right text-red-600" id="pot-${k.id}"></td>
+                    <td class="p-2 border text-slate-600">${esc(k.nik)}</td>
+                    <td class="p-2 border font-bold text-slate-800">${esc(k.nama)}${lepas ? ' <span class="bg-amber-100 text-amber-800 px-1 rounded text-[10px]">LEPAS</span>' : ''}</td>
+                    <td class="p-2 border">${inp('gp-' + k.id, p.gajiPokok)}</td>
+                    <td class="p-2 border bg-indigo-50/50">${lepas ? '<span class="text-slate-400">-</span>' : inp('bpjs-tk-base-' + k.id, tkComp.jht, 'border-indigo-200 font-bold text-indigo-700 bg-white')}</td>
+                    <td class="p-2 border bg-teal-50/50">${lepas ? '<span class="text-slate-400">-</span>' : inp('bpjs-kes-base-' + k.id, kesBaseVal, 'border-teal-200 font-bold text-teal-700 bg-white')}</td>
+                    <td class="p-2 border">${inp('tt-' + k.id, p.tunjTetap)}</td>
+                    <td class="p-2 border">${inp('tn-' + k.id, p.tunjTidakTetap)}</td>
+                    <td class="p-2 border">${inp('tl-' + k.id, p.tunjLain, 'text-blue-600')}</td>
+                    <td class="p-2 border">${inp('pr-' + k.id, p.premi)}</td>
+                    <td class="p-2 border">${inp('bn-' + k.id, p.bonus)}</td>
+                    <td class="p-2 border">${inp('thr-' + k.id, p.thr)}</td>
+                    <td class="p-2 border">${inp('pot-' + k.id, p.potGaji, 'text-red-600')}</td>
+                    ${isBp21 ? `<td class="p-2 border bg-amber-50/50"><input type="date" id="tgl-${k.id}" value="${esc(p.tglDokumen || '')}" class="border rounded p-1 text-xs"></td>` : ''}
                 </tr>`;
             });
             tbody.innerHTML = html;
@@ -1947,51 +2177,51 @@
         function readGajiInputs(k) {
             const elGp = document.getElementById(`gp-${k.id}`);
             if (!elGp) return null;
-            const v = id => cleanNumber(document.getElementById(`${id}-${k.id}`).value);
-            return {
-                gajiPokok: cleanNumber(elGp.value), bpjsTkBaseSnapshot: v('bpjs-tk-base'), bpjsKesBaseSnapshot: v('bpjs-kes-base'),
-                tunjJab: v('tj'), tunjMakan: v('tm'), tunjPulsa: v('tp'), tunjLain: v('tl'),
-                gratifikasi: v('gr'), thr: v('thr'), potGaji: v('pot')
+            const v = id => { const el = document.getElementById(`${id}-${k.id}`); return el ? cleanNumber(el.value) : 0; };
+            const tkEl = document.getElementById(`bpjs-tk-base-${k.id}`);
+            const kesEl = document.getElementById(`bpjs-kes-base-${k.id}`);
+            const tglEl = document.getElementById(`tgl-${k.id}`);
+            const out = {
+                gajiPokok: cleanNumber(elGp.value),
+                bpjsTkBaseSnapshot: tkEl ? cleanNumber(tkEl.value) : 0,
+                bpjsKesBaseSnapshot: kesEl ? cleanNumber(kesEl.value) : 0,
+                tunjTetap: v('tt'), tunjTidakTetap: v('tn'), tunjLain: v('tl'), premi: v('pr'), bonus: v('bn'),
+                thr: v('thr'), potGaji: v('pot')
             };
+            if (tglEl) out.tglDokumen = tglEl.value || '';
+            return out;
         }
 
         function exportGajiToExcel() {
             const periode = getSelectedPeriode();
-            const activeKaryawan = globalKaryawan.filter(k => isKaryawanActiveInPeriode(k, periode));
-            if (activeKaryawan.length === 0) { alert('Tidak ada data karyawan aktif untuk periode ini.'); return; }
-            const dataToExport = activeKaryawan.map(k => {
-                const fromForm = readGajiInputs(k);
-                let gp, tkBase, kesBase, tj, tm, tp, tl, gr, thr, pot;
-                if (fromForm) {
-                    gp = fromForm.gajiPokok; tkBase = fromForm.bpjsTkBaseSnapshot; kesBase = fromForm.bpjsKesBaseSnapshot;
-                    tj = fromForm.tunjJab; tm = fromForm.tunjMakan; tp = fromForm.tunjPulsa; tl = fromForm.tunjLain;
-                    gr = fromForm.gratifikasi; thr = fromForm.thr; pot = fromForm.potGaji;
-                } else {
-                    const p = getPayrollData(k.id);
-                    const tkComp = getBpjsTkComponents(k, periode);
-                    gp = p.gajiPokok || 0; tkBase = tkComp.jht; kesBase = getDasarBpjsKes(k, periode);
-                    tj = p.tunjJab || 0; tm = p.tunjMakan || 0; tp = p.tunjPulsa || 0;
-                    tl = p.tunjLain || 0; gr = p.gratifikasi || 0; thr = p.thr || 0; pot = p.potGaji || 0;
-                }
-                return {
-                    "Nama Karyawan": k.nama, "NIK": k.nik, "Jabatan": k.jabatan, "Gaji Pokok": gp,
-                    "Dasar BPJS TK": tkBase, "Dasar BPJS Kes": kesBase, "BPJS Kes Tambahan (Pribadi)": getBpjsKesTambahanTotal(k, periode),
-                    "Tunjangan Jabatan": tj, "Tunjangan Makan": tm, "Tunjangan Pulsa/KDR": tp,
-                    "Tunjangan Lain-lain": tl, "Gratifikasi": gr, "THR": thr, "Potongan Gaji": pot
+            const list = karyawanForGaji(periode);
+            if (list.length === 0) { alert('Tidak ada data karyawan ' + gajiMode + ' untuk periode ini.'); return; }
+            const rows = list.map(k => {
+                const f = readGajiInputs(k);
+                const p = f ? normPayroll(f) : normPayroll(getPayrollData(k.id));
+                const tkBase = f ? f.bpjsTkBaseSnapshot : getBpjsTkComponents(k, periode).jht;
+                const kesBase = f ? f.bpjsKesBaseSnapshot : getDasarBpjsKes(k, periode);
+                const row = {
+                    "NIK": k.nik, "Karyawan": k.nama, "Gaji Pokok": p.gajiPokok, "Dasar BPJS TK": tkBase, "Dasar BPJS Kes": kesBase,
+                    "BPJS Kes Tambahan (Pribadi)": getBpjsKesTambahanTotal(k, periode),
+                    "T. Tetap": p.tunjTetap, "T. Tidak Tetap": p.tunjTidakTetap, "T. Lain-lain": p.tunjLain,
+                    "Premi": p.premi, "Bonus": p.bonus, "THR": p.thr, "Pot. Gaji": p.potGaji
                 };
+                if (gajiMode === 'BP21') row["Tgl Dokumen"] = (f ? f.tglDokumen : p.tglDokumen) || '';
+                return row;
             });
-            const ws = XLSX.utils.json_to_sheet(dataToExport);
-            ws['!cols'] = Object.keys(dataToExport[0]).map(key => ({ wch: Math.max(key.length, 15) }));
+            const ws = XLSX.utils.json_to_sheet(rows);
+            ws['!cols'] = Object.keys(rows[0]).map(key => ({ wch: Math.max(key.length, 15) }));
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, `Gaji_${periode}`);
-            XLSX.writeFile(wb, `Data_Gaji_THR_PT_PAM_${periode}.xlsx`);
+            XLSX.utils.book_append_sheet(wb, ws, `Gaji_${gajiMode}_${periode}`);
+            XLSX.writeFile(wb, `Data_Gaji_THR_${gajiMode}_${namaFile()}_${periode}.xlsx`);
         }
 
         async function saveAllGaji() {
             const periode = getSelectedPeriode();
-            const activeKaryawan = globalKaryawan.filter(k => isKaryawanActiveInPeriode(k, periode));
-            if (activeKaryawan.length === 0) { alert('Tidak ada data karyawan aktif untuk disimpan!'); return; }
-            if (!confirm(`Simpan data gaji periode ${periode} untuk ${activeKaryawan.length} karyawan?\n\nNilai lama otomatis disimpan sebagai "riwayatSebelumnya" di tiap dokumen.\n\nTekan OK untuk lanjut. (Disarankan unduh Backup Data lebih dulu lewat tombol di kanan atas.)`)) return;
+            const activeKaryawan = karyawanForGaji(periode);
+            if (activeKaryawan.length === 0) { alert('Tidak ada data karyawan ' + gajiMode + ' untuk disimpan!'); return; }
+            if (!confirm(`Simpan data gaji ${gajiMode} periode ${periode} untuk ${activeKaryawan.length} karyawan?\n\nNilai lama otomatis disimpan sebagai "riwayatSebelumnya" di tiap dokumen.\n\nTekan OK untuk lanjut. (Disarankan unduh Backup Data lebih dulu lewat tombol di kanan atas.)`)) return;
 
             const ops = [];
             const now = new Date().toISOString();
@@ -1999,19 +2229,18 @@
                 const oldP = globalPayrollMap[k.id] || null;
                 const inputs = readGajiInputs(k);
                 const base = oldP ? { ...oldP } : getPayrollData(k.id);
-                const pObj = inputs ? { ...inputs } : {
-                    gajiPokok: base.gajiPokok || 0, bpjsTkBaseSnapshot: base.bpjsTkBaseSnapshot !== undefined ? base.bpjsTkBaseSnapshot : null,
-                    bpjsKesBaseSnapshot: base.bpjsKesBaseSnapshot !== undefined ? base.bpjsKesBaseSnapshot : null,
-                    tunjJab: base.tunjJab || 0, tunjMakan: base.tunjMakan || 0, tunjPulsa: base.tunjPulsa || 0, tunjLain: base.tunjLain || 0,
-                    gratifikasi: base.gratifikasi || 0, thr: base.thr || 0, potGaji: base.potGaji || 0
-                };
+                const pObj = inputs ? { ...inputs } : (() => { const n = normPayroll(base); return { gajiPokok: n.gajiPokok, bpjsTkBaseSnapshot: base.bpjsTkBaseSnapshot !== undefined ? base.bpjsTkBaseSnapshot : null, bpjsKesBaseSnapshot: base.bpjsKesBaseSnapshot !== undefined ? base.bpjsKesBaseSnapshot : null, tunjTetap: n.tunjTetap, tunjTidakTetap: n.tunjTidakTetap, tunjLain: n.tunjLain, premi: n.premi, bonus: n.bonus, thr: n.thr, potGaji: n.potGaji, tglDokumen: base.tglDokumen || '' }; })();
                 const isLast = isLastTaxMonthFor(k, periode);
-                const ter = calculatePajakKaryawan(k.ptkp, (function () {
+                let ter;
+                if (k.jenis === 'LEPAS') {
+                    const bruto = sumPenghasilan(pObj);
+                    ter = { pph21: calcLepasPph(bruto, k.deemed).pph, brutoPajakFinal: bruto };
+                } else {
                     const tk = getBpjsTkComponents(k, periode, pObj);
                     const dk = getDasarBpjsKes(k, periode, pObj);
-                    const tunj = pObj.tunjJab + pObj.tunjMakan + pObj.tunjPulsa + pObj.tunjLain + pObj.gratifikasi + pObj.thr;
-                    return pObj.gajiPokok + tunj + tk.jkk * BPJS_RATE.TK.JKK + tk.jkm * BPJS_RATE.TK.JKM + dk * BPJS_RATE.KES.PERUSAHAAN;
-                })(), k.pajakMetode || 'NET');
+                    const brutoSnap = sumPenghasilan(pObj) + tk.jkk * BPJS_RATE.TK.JKK + tk.jkm * BPJS_RATE.TK.JKM + dk * BPJS_RATE.KES.PERUSAHAAN;
+                    ter = calculatePajakKaryawan(k.ptkp, brutoSnap, k.pajakMetode || 'NET');
+                }
                 const payload = {
                     ...pObj,
                     pph21Dipotong: isLast ? null : Math.round(ter.pph21 * 100) / 100,
@@ -2125,37 +2354,90 @@
 
         // ---------- Lapor PPh 21 bulanan ----------
         function renderLaporPPhTable() {
+            const mode = laporMode;
+            const head = document.getElementById('table-lapor-pph-head');
             const tbody = document.getElementById('table-lapor-pph-body');
             const tfoot = document.getElementById('table-lapor-pph-foot');
             const periode = getSelectedPeriode();
-            let html = '', totBrutoTHP = 0, totBpjs = 0, totBrutoPajak = 0, totPph = 0; const hiddenNames = [];
+            document.getElementById('lapor-title').innerText = `Lapor PPh 21 Bulanan · ${mode} (A-Z)`;
+            document.getElementById('btn-export-lapor').innerText = `Export XML ${mode} Coretax`;
+            document.getElementById('lapor-desc').innerText = mode === 'BPMP'
+                ? 'Karyawan berstatus BPMP pada periode ini (tarif TER). Masa pajak terakhir (Desember / bulan resign) memakai Pasal 17 dan dilaporkan lewat BPA1, sehingga tidak ikut XML.'
+                : 'Karyawan berstatus BP21 pada periode ini: karyawan (21-100-01, deemed 100%, tarif TER) dan pekerja lepas (21-100-20, deemed sesuai data karyawan, Pasal 17 disetahunkan, PTKP TK/0).';
+            head.innerHTML = mode === 'BPMP'
+                ? '<tr><th class="p-3">Nama</th><th class="p-3">PTKP</th><th class="p-3">Metode</th><th class="p-3">Kategori TER</th><th class="p-3">Bruto THP</th><th class="p-3">BPJS Kena Pajak (JKK, JKM, Kes)</th><th class="p-3">Bruto Pajak</th><th class="p-3">Tarif TER</th><th class="p-3">PPh 21 Dipotong</th></tr>'
+                : '<tr><th class="p-3">Nama</th><th class="p-3">Jenis</th><th class="p-3">Kode Objek</th><th class="p-3">Bruto</th><th class="p-3">Deemed</th><th class="p-3">DPP</th><th class="p-3">Tarif</th><th class="p-3">PPh 21 Dipotong</th><th class="p-3">Tgl Dokumen</th></tr>';
+            let html = '', totBrutoTHP = 0, totBpjs = 0, totBrutoPajak = 0, totPph = 0, totDpp = 0; const hiddenNames = [];
             globalKaryawan.forEach(k => {
-                if (!isKaryawanActiveInPeriode(k, periode)) return;
+                if (!isKaryawanActiveInPeriode(k, periode) || getLaporStatus(k, periode) !== mode) return;
                 const r = calcPeriod(k, periode);
-                if (r.brutoTHP <= 0) { hiddenNames.push(k.nama); return; } // tanpa penghasilan: tidak ditampilkan & tidak masuk XML
+                if (r.brutoTHP <= 0) { hiddenNames.push(k.nama); return; }
                 totBrutoTHP += r.brutoTHP; totBpjs += r.bpjsKenaPajak; totBrutoPajak += r.brutoPajakFinal; totPph += r.pphMasa;
-                let rateLabel = `${(r.rate * 100).toFixed(2)}%`;
-                if (r.isLast) rateLabel = 'MASA TERAKHIR (Pasal 17 · BPA1)';
-                else if (r.pendingFinal) rateLabel = 'MASA TERAKHIR · simpan gaji dulu';
-                html += `<tr class="border-b bg-white">
-                    <td class="p-3 font-semibold">${esc(k.nama)}</td>
-                    <td class="p-3">${esc(k.ptkp)}</td>
-                    <td class="p-3 font-bold ${r.metode === 'GROSS_UP' ? 'text-amber-600' : 'text-blue-600'}">${r.metode === 'GROSS_UP' ? 'GROSS UP' : 'NET'}</td>
-                    <td class="p-3 font-bold text-slate-700">${r.isLast ? 'Pasal 17' : 'TER ' + r.category}</td>
-                    <td class="p-3">Rp ${formatRibuan(r.brutoTHP)}</td>
-                    <td class="p-3">Rp ${formatRibuan(r.bpjsKenaPajak)}</td>
-                    <td class="p-3 font-semibold text-slate-900">Rp ${formatRibuan(r.brutoPajakFinal)}</td>
-                    <td class="p-3 font-bold text-blue-700">${rateLabel}</td>
-                    <td class="p-3 font-bold ${r.pphMasa < 0 ? 'text-red-600' : 'text-emerald-700'}">Rp ${formatRibuan(r.pphMasa)}</td>
-                </tr>`;
+                if (mode === 'BPMP') {
+                    let rateLabel = `${(r.rate * 100).toFixed(2)}%`;
+                    if (r.isLast) rateLabel = 'MASA TERAKHIR (Pasal 17 · BPA1)';
+                    else if (r.pendingFinal) rateLabel = 'MASA TERAKHIR · simpan gaji dulu';
+                    html += `<tr class="border-b bg-white">
+                        <td class="p-3 font-semibold">${esc(k.nama)}</td>
+                        <td class="p-3">${esc(k.ptkp)}</td>
+                        <td class="p-3 font-bold ${r.metode === 'GROSS_UP' ? 'text-amber-600' : 'text-blue-600'}">${r.metode === 'GROSS_UP' ? 'GROSS UP' : 'NET'}</td>
+                        <td class="p-3 font-bold text-slate-700">${r.isLast ? 'Pasal 17' : 'TER ' + r.category}</td>
+                        <td class="p-3">Rp ${formatRibuan(r.brutoTHP)}</td>
+                        <td class="p-3">Rp ${formatRibuan(r.bpjsKenaPajak)}</td>
+                        <td class="p-3 font-semibold text-slate-900">Rp ${formatRibuan(r.brutoPajakFinal)}</td>
+                        <td class="p-3 font-bold text-blue-700">${rateLabel}</td>
+                        <td class="p-3 font-bold ${r.pphMasa < 0 ? 'text-red-600' : 'text-emerald-700'}">Rp ${formatRibuan(r.pphMasa)}</td>
+                    </tr>`;
+                } else {
+                    const lepas = r.lepas;
+                    const dppRow = lepas ? r.dpp : r.brutoPajakFinal;
+                    totDpp += dppRow;
+                    const kode = lepas ? KODE_OBJEK.BP21_LEPAS : KODE_OBJEK.BP21_KARYAWAN;
+                    let rateLabel = `${(r.rate * 100).toFixed(4)}%`;
+                    if (!lepas && r.isLast) rateLabel = 'MASA TERAKHIR (Pasal 17 · BPA1)';
+                    else if (!lepas && r.pendingFinal) rateLabel = 'MASA TERAKHIR · simpan gaji dulu';
+                    const tgl = r.p.tglDokumen;
+                    html += `<tr class="border-b bg-white">
+                        <td class="p-3 font-semibold">${esc(k.nama)}</td>
+                        <td class="p-3">${lepas ? 'Pekerja Lepas' : 'Karyawan'}</td>
+                        <td class="p-3 font-bold">${kode}</td>
+                        <td class="p-3">Rp ${formatRibuan(lepas ? r.brutoTHP : r.brutoPajakFinal)}</td>
+                        <td class="p-3">${r.deemed}%</td>
+                        <td class="p-3">Rp ${formatRibuan(dppRow)}</td>
+                        <td class="p-3 font-bold text-blue-700">${rateLabel}</td>
+                        <td class="p-3 font-bold ${r.pphMasa < 0 ? 'text-red-600' : 'text-emerald-700'}">Rp ${formatRibuan(r.pphMasa)}</td>
+                        <td class="p-3 ${tgl ? '' : 'text-red-600 font-bold'}">${tgl ? esc(tgl) : 'BELUM DIISI'}</td>
+                    </tr>`;
+                }
             });
-            tbody.innerHTML = html || '<tr><td colspan="9" class="p-4 text-center text-slate-500">Tidak ada karyawan aktif pada periode ini.</td></tr>';
+            if (mode === 'BP21') {
+                globalKaryawan.forEach(k => {
+                    const ps = globalPesangonMap[k.id];
+                    if (!ps || k.arsip === true) return;
+                    totBrutoTHP += ps.bruto; totDpp += ps.bruto; totPph += ps.pph;
+                    html += `<tr class="border-b bg-white">
+                        <td class="p-3 font-semibold">${esc(k.nama)}</td>
+                        <td class="p-3"><span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">Pesangon</span></td>
+                        <td class="p-3 font-bold">${KODE_OBJEK.PESANGON}</td>
+                        <td class="p-3">Rp ${formatRibuan(ps.bruto)}</td>
+                        <td class="p-3">100%</td>
+                        <td class="p-3">Rp ${formatRibuan(ps.bruto)}</td>
+                        <td class="p-3 font-bold text-blue-700">${ps.bruto > 0 ? (ps.pph / ps.bruto * 100).toFixed(4) : '0'}%</td>
+                        <td class="p-3 font-bold text-emerald-700">Rp ${formatRibuan(ps.pph)}</td>
+                        <td class="p-3">${esc(ps.tanggal || '')}</td>
+                    </tr>`;
+                });
+            }
+            tbody.innerHTML = html || `<tr><td colspan="9" class="p-4 text-center text-slate-500">Tidak ada karyawan ${mode} pada periode ini.</td></tr>`;
             const note = document.getElementById('lapor-pph-hidden-note');
             if (note) {
-                note.innerText = hiddenNames.length ? `${hiddenNames.length} karyawan aktif disembunyikan karena belum ada penghasilan pada periode ini (tidak ikut XML): ${hiddenNames.join(', ')}` : '';
+                note.innerText = hiddenNames.length ? `${hiddenNames.length} karyawan ${mode} disembunyikan karena belum ada penghasilan pada periode ini (tidak ikut XML): ${hiddenNames.join(', ')}` : '';
                 note.style.display = hiddenNames.length ? 'block' : 'none';
             }
-            tfoot.innerHTML = html ? `<tr><td colspan="4" class="p-3">TOTAL</td><td class="p-3">Rp ${formatRibuan(totBrutoTHP)}</td><td class="p-3">Rp ${formatRibuan(totBpjs)}</td><td class="p-3">Rp ${formatRibuan(totBrutoPajak)}</td><td class="p-3"></td><td class="p-3">Rp ${formatRibuan(totPph)}</td></tr>` : '';
+            if (!html) { tfoot.innerHTML = ''; return; }
+            tfoot.innerHTML = mode === 'BPMP'
+                ? `<tr><td colspan="4" class="p-3">TOTAL</td><td class="p-3">Rp ${formatRibuan(totBrutoTHP)}</td><td class="p-3">Rp ${formatRibuan(totBpjs)}</td><td class="p-3">Rp ${formatRibuan(totBrutoPajak)}</td><td class="p-3"></td><td class="p-3">Rp ${formatRibuan(totPph)}</td></tr>`
+                : `<tr><td colspan="3" class="p-3">TOTAL</td><td class="p-3">Rp ${formatRibuan(totBrutoTHP)}</td><td class="p-3"></td><td class="p-3">Rp ${formatRibuan(totDpp)}</td><td class="p-3"></td><td class="p-3">Rp ${formatRibuan(totPph)}</td><td class="p-3"></td></tr>`;
         }
 
         // ---------- PPh 21 Akhir Tahun ----------
@@ -2167,6 +2449,7 @@
             const fp = firebase.firestore.FieldPath.documentId();
 
             globalKaryawan.forEach(k => {
+                if (k.jenis === 'LEPAS') return;
                 const employment = getEmploymentMonthsInYear(k, year);
                 if (!employment) return;
                 const lastTaxMonth = `${year}-${String(employment.endMonth).padStart(2, '0')}`;
@@ -2186,10 +2469,11 @@
                                 const mnum = Number(periodeMonth.substring(5, 7));
                                 if (mnum < employment.startMonth || mnum > employment.endMonth) return;
                                 const p = doc.data();
-                                const gp = Number(p.gajiPokok) || 0;
+                                const pn = normPayroll(p);
+                                const gp = pn.gajiPokok;
                                 const tk = getBpjsTkComponents(k, periodeMonth, p);
                                 const dasarKes = getDasarBpjsKes(k, periodeMonth, p);
-                                const tunj = (Number(p.tunjJab) || 0) + (Number(p.tunjMakan) || 0) + (Number(p.tunjPulsa) || 0) + (Number(p.tunjLain) || 0) + (Number(p.gratifikasi) || 0) + (Number(p.thr) || 0);
+                                const tunj = pn.tunjTetap + pn.tunjTidakTetap + pn.tunjLain + pn.premi + pn.bonus + pn.thr;
                                 const brutoBulan = gp + tunj;
                                 if (brutoBulan === 0) return;
                                 const bpjsPerusahaanKenaPajak = (tk.jkk * BPJS_RATE.TK.JKK) + (tk.jkm * BPJS_RATE.TK.JKM) + (dasarKes * BPJS_RATE.KES.PERUSAHAAN);
@@ -2344,25 +2628,31 @@
         }
 
         // ---------- Export ----------
+        function exportLaporXML() { return laporMode === 'BP21' ? exportBp21XML() : exportToCoretaxXML(); }
+
+        function getPemotongBulanan() {
+            const npwpRaw = document.getElementById('dir-npwp')?.value || globalDirektur.npwpPemotong || '';
+            const npwp = normalizeTin16(npwpRaw);
+            const nitkuForm = (document.getElementById('dir-nitku')?.value || '').replace(/\D/g, '');
+            const nitku = nitkuForm.length === 22 ? nitkuForm : (npwp + '000000').substring(0, 22);
+            return { npwp, nitku };
+        }
+
         async function exportToCoretaxXML() {
             const periode = getSelectedPeriode();
             const [year, month] = periode.split('-');
-            const npwpFromForm = document.getElementById('dir-npwp')?.value || '';
-            const npwpFromGlobal = globalDirektur.npwpPemotong || '';
-            const npwpRaw = npwpFromForm || npwpFromGlobal || '0210139952122000';
-            const npwpPemotong = normalizeTin16(npwpRaw);
-            const nitkuFromFormClean = (document.getElementById('dir-nitku')?.value || '').replace(/\D/g, '');
-            const nitkuPemotong = nitkuFromFormClean.length === 22 ? nitkuFromFormClean : (npwpPemotong + '000000').substring(0, 22);
+            const { npwp: npwpPemotong, nitku: nitkuPemotong } = getPemotongBulanan();
+            if (npwpPemotong.length !== 16) { alert('NPWP PT belum diisi atau belum 16 digit. Isi dulu di menu Pengaturan PT.'); return; }
             syncDefaultWithholdingDate();
             const dateXml = document.getElementById('filter-withholding-date').value || '';
             await ensureAnnualForPeriode(periode);
             const bpmpEmployees = [];
             const excluded = [];
             globalKaryawan.forEach(k => {
-                if (!isKaryawanActiveInPeriode(k, periode)) return;
+                if (!isKaryawanActiveInPeriode(k, periode) || getLaporStatus(k, periode) !== 'BPMP') return;
                 if (isLastTaxMonthFor(k, periode)) { excluded.push(k.nama); return; }
                 const r = calcPeriod(k, periode);
-                if (r.brutoTHP <= 0) return; // tanpa penghasilan (premi BPJS saja bukan penghasilan yang dilaporkan)
+                if (r.brutoTHP <= 0) return;
                 const cp = getBpmpCounterpart(k);
                 if (!cp.tin) return;
                 bpmpEmployees.push({ k, r, cp });
@@ -2385,7 +2675,7 @@
                 xml += `      <StatusTaxExemption>${escapeXml(k.ptkp || 'TK/0')}</StatusTaxExemption>\n`;
                 xml += `      <Position>${escapeXml(k.jabatan || '')}</Position>\n`;
                 xml += `      <TaxCertificate>N/A</TaxCertificate>\n`;
-                xml += `      <TaxObjectCode>21-100-01</TaxObjectCode>\n`;
+                xml += `      <TaxObjectCode>${KODE_OBJEK.BPMP}</TaxObjectCode>\n`;
                 xml += `      <Gross>${Math.round(r.brutoPajakFinal || r.brutoDasar)}</Gross>\n`;
                 xml += `      <Rate>${Number((r.rate * 100).toFixed(8))}</Rate>\n`;
                 xml += `      <IDPlaceOfBusinessActivity>${escapeXml(nitkuPemotong)}</IDPlaceOfBusinessActivity>\n`;
@@ -2394,8 +2684,90 @@
             });
             xml += `  </ListOfMmPayroll>\n`;
             xml += `</MmPayrollBulk>`;
-            downloadBlob(xml, `MmPayroll_Coretax_PT_PAM_${periode}.xml`, 'application/xml;charset=UTF-8');
-            alert(`Export XML MmPayroll berhasil (${bpmpEmployees.length} karyawan).` + (excluded.length ? `\n\nTidak diikutkan (masa pajak terakhir → bukti potong A1): ${excluded.join(', ')}` : ''));
+            downloadBlob(xml, `MmPayroll_BPMP_Coretax_${namaFile()}_${periode}.xml`, 'application/xml;charset=UTF-8');
+            await logAudit('EXPORT_BPMP', `Export XML BPMP ${periode}: ${bpmpEmployees.length} karyawan`);
+            alert(`Export XML BPMP berhasil (${bpmpEmployees.length} karyawan).` + (excluded.length ? `\n\nTidak diikutkan (masa pajak terakhir → bukti potong A1): ${excluded.join(', ')}` : ''));
+        }
+
+        async function exportBp21XML() {
+            const periode = getSelectedPeriode();
+            const [year, month] = periode.split('-');
+            const { npwp: npwpPemotong, nitku: nitkuPemotong } = getPemotongBulanan();
+            if (npwpPemotong.length !== 16) { alert('NPWP PT belum diisi atau belum 16 digit. Isi dulu di menu Pengaturan PT.'); return; }
+            syncDefaultWithholdingDate();
+            const dateXml = document.getElementById('filter-withholding-date').value || '';
+            await ensureAnnualForPeriode(periode);
+            const items = [], excluded = [], problems = [];
+            globalKaryawan.forEach(k => {
+                if (!isKaryawanActiveInPeriode(k, periode) || getLaporStatus(k, periode) !== 'BP21') return;
+                const lepas = k.jenis === 'LEPAS';
+                if (!lepas && isLastTaxMonthFor(k, periode)) { excluded.push(k.nama); return; }
+                const r = calcPeriod(k, periode);
+                if (r.brutoTHP <= 0) return;
+                const tin = normalizeTin16(k.npwp || k.nik || '');
+                if (tin.length !== 16) { problems.push(`${k.nama}: NPWP/NIK pajak harus 16 digit`); return; }
+                if (!r.p.tglDokumen) { problems.push(`${k.nama}: Tgl Dokumen belum diisi (Data Gaji & THR → BP21)`); return; }
+                items.push({ k, r, tin, lepas });
+            });
+            const pesItems = [];
+            globalKaryawan.forEach(k => {
+                const ps = globalPesangonMap[k.id];
+                if (!ps || k.arsip === true || !(ps.bruto > 0)) return;
+                const tin = normalizeTin16(k.npwp || k.nik || '');
+                if (tin.length !== 16) { problems.push(`${k.nama} (pesangon): NPWP/NIK pajak harus 16 digit`); return; }
+                pesItems.push({ k, ps, tin });
+            });
+            if (problems.length) { alert('Export BP21 dibatalkan, lengkapi dulu:\n- ' + problems.join('\n- ')); return; }
+            if (!items.length && !pesItems.length) {
+                alert(`Tidak ada data BP21 untuk periode ${periode}.${excluded.length ? '\n\nKaryawan masa pajak terakhir (' + excluded.join(', ') + ') dibuatkan bukti potong A1, bukan BP21.' : ''}`);
+                return;
+            }
+            let xml = `<?xml version="1.0" encoding="utf-8"?>\n`;
+            xml += `<Bp21Bulk xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\n`;
+            xml += `\t<TIN>${escapeXml(npwpPemotong)}</TIN>\n\t<ListOfBp21>\n`;
+            items.forEach(({ k, r, tin, lepas }) => {
+                const gross = lepas ? r.brutoTHP : (r.brutoPajakFinal || r.brutoDasar);
+                xml += `\t\t<Bp21>\n`;
+                xml += `\t\t\t<TaxPeriodMonth>${Number(month)}</TaxPeriodMonth>\n`;
+                xml += `\t\t\t<TaxPeriodYear>${Number(year)}</TaxPeriodYear>\n`;
+                xml += `\t\t\t<CounterpartTin>${escapeXml(tin)}</CounterpartTin>\n`;
+                xml += `\t\t\t<IDPlaceOfBusinessActivityOfIncomeRecipient>000000</IDPlaceOfBusinessActivityOfIncomeRecipient>\n`;
+                xml += `\t\t\t<StatusTaxExemption>${escapeXml(lepas ? PTKP_LEPAS : (k.ptkp || 'TK/0'))}</StatusTaxExemption>\n`;
+                xml += `\t\t\t<TaxCertificate>N/A</TaxCertificate>\n`;
+                xml += `\t\t\t<TaxObjectCode>${lepas ? KODE_OBJEK.BP21_LEPAS : KODE_OBJEK.BP21_KARYAWAN}</TaxObjectCode>\n`;
+                xml += `\t\t\t<Gross>${Math.round(gross)}</Gross>\n`;
+                xml += `\t\t\t<Deemed>${Number(r.deemed)}</Deemed>\n`;
+                xml += `\t\t\t<Rate>${Number((r.rate * 100).toFixed(8))}</Rate>\n`;
+                xml += `\t\t\t<Document>${escapeXml(BP21_DOKUMEN_DEFAULT.Document)}</Document>\n`;
+                xml += `\t\t\t<DocumentNumber>${escapeXml(BP21_DOKUMEN_DEFAULT.DocumentNumber)}</DocumentNumber>\n`;
+                xml += `\t\t\t<DocumentDate>${escapeXml(r.p.tglDokumen)}</DocumentDate>\n`;
+                xml += `\t\t\t<IDPlaceOfBusinessActivity>${escapeXml(nitkuPemotong)}</IDPlaceOfBusinessActivity>\n`;
+                xml += `\t\t\t<WithholdingDate>${dateXml}</WithholdingDate>\n`;
+                xml += `\t\t</Bp21>\n`;
+            });
+            pesItems.forEach(({ k, ps, tin }) => {
+                xml += `\t\t<Bp21>\n`;
+                xml += `\t\t\t<TaxPeriodMonth>${Number(month)}</TaxPeriodMonth>\n`;
+                xml += `\t\t\t<TaxPeriodYear>${Number(year)}</TaxPeriodYear>\n`;
+                xml += `\t\t\t<CounterpartTin>${escapeXml(tin)}</CounterpartTin>\n`;
+                xml += `\t\t\t<IDPlaceOfBusinessActivityOfIncomeRecipient>000000</IDPlaceOfBusinessActivityOfIncomeRecipient>\n`;
+                xml += `\t\t\t<StatusTaxExemption>${escapeXml(k.jenis === 'LEPAS' ? PTKP_LEPAS : (k.ptkp || 'TK/0'))}</StatusTaxExemption>\n`;
+                xml += `\t\t\t<TaxCertificate>N/A</TaxCertificate>\n`;
+                xml += `\t\t\t<TaxObjectCode>${KODE_OBJEK.PESANGON}</TaxObjectCode>\n`;
+                xml += `\t\t\t<Gross>${Math.round(ps.bruto)}</Gross>\n`;
+                xml += `\t\t\t<Deemed>100</Deemed>\n`;
+                xml += `\t\t\t<Rate>${Number((ps.pph / ps.bruto * 100).toFixed(8))}</Rate>\n`;
+                xml += `\t\t\t<Document>${escapeXml(BP21_DOKUMEN_DEFAULT.Document)}</Document>\n`;
+                xml += `\t\t\t<DocumentNumber>${escapeXml(BP21_DOKUMEN_DEFAULT.DocumentNumber)}</DocumentNumber>\n`;
+                xml += `\t\t\t<DocumentDate>${escapeXml(ps.tanggal || dateXml)}</DocumentDate>\n`;
+                xml += `\t\t\t<IDPlaceOfBusinessActivity>${escapeXml(nitkuPemotong)}</IDPlaceOfBusinessActivity>\n`;
+                xml += `\t\t\t<WithholdingDate>${ps.tanggal || dateXml}</WithholdingDate>\n`;
+                xml += `\t\t</Bp21>\n`;
+            });
+            xml += `\t</ListOfBp21>\n</Bp21Bulk>`;
+            downloadBlob(xml, `Bp21_Coretax_${namaFile()}_${periode}.xml`, 'application/xml;charset=UTF-8');
+            await logAudit('EXPORT_BP21', `Export XML BP21 ${periode}: ${items.length} penerima + ${pesItems.length} pesangon`);
+            alert(`Export XML BP21 berhasil (${items.length} penerima gaji/jasa + ${pesItems.length} pesangon).` + (excluded.length ? `\n\nTidak diikutkan (masa pajak terakhir → BPA1): ${excluded.join(', ')}` : ''));
         }
 
         async function exportAnnualRekapExcel() {
@@ -2433,14 +2805,14 @@
             ws['!cols'] = Object.keys(rows[0]).map(key => ({ wch: Math.max(key.length, 14) }));
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, `PPh21_Tahunan_${selectedYear}`);
-            XLSX.writeFile(wb, `Rekap_PPh21_Tahunan_PT_PAM_${selectedYear}.xlsx`);
+            XLSX.writeFile(wb, `Rekap_PPh21_Tahunan_${namaFile()}_${selectedYear}.xlsx`);
         }
 
 
         // ---------- Export BPA1 XML (template resmi DJP: A1Bulk) ----------
         function getPemotongIds() {
             // Sama persis dengan BPMP: NPWP & NITKU dari pengaturan Data Direktur & PT.
-            const npwpRaw = document.getElementById('dir-npwp')?.value || globalDirektur.npwpPemotong || '0210139952122000';
+            const npwpRaw = document.getElementById('dir-npwp')?.value || globalDirektur.npwpPemotong || '';
             const npwp = normalizeTin16(npwpRaw);
             const nitkuForm = (document.getElementById('dir-nitku')?.value || '').replace(/\D/g, '');
             const nitku = nitkuForm.length === 22 ? nitkuForm : (npwp + '000000').substring(0, 22);
@@ -2476,6 +2848,7 @@
             const modeLabel = mode === 'bulan' ? `bulan ${labelPeriode(periodeSel)}` : (mode === 'resign' ? `karyawan resign tahun ${year}` : `tahunan ${year}`);
             const annualMap = await buildAnnualCalculations(year, true);
             const { npwp, nitku } = getPemotongIds();
+            if (npwp.length !== 16) { alert('NPWP PT belum diisi atau belum 16 digit. Isi dulu di menu Pengaturan PT.'); return; }
             const items = [], skipped = [], warnings = [];
             globalKaryawan.forEach(k => {
                 const a = annualMap[k.id];
@@ -2489,10 +2862,10 @@
                 if (tin.length !== 16) { skipped.push(`${k.nama}: NPWP/NIK pajak harus 16 digit`); return; }
                 let gaji = 0, lain = 0, tantiem = 0, premi = 0;
                 a.monthlyRecords.forEach(rec => {
-                    const p = rec.p;
-                    gaji += Number(p.gajiPokok) || 0;
-                    lain += (Number(p.tunjJab) || 0) + (Number(p.tunjMakan) || 0) + (Number(p.tunjPulsa) || 0) + (Number(p.tunjLain) || 0);
-                    tantiem += (Number(p.gratifikasi) || 0) + (Number(p.thr) || 0);
+                    const p = normPayroll(rec.p);
+                    gaji += p.gajiPokok;
+                    lain += p.tunjTetap + p.tunjTidakTetap + p.tunjLain + p.premi;
+                    tantiem += p.bonus + p.thr;
                     premi += Number(rec.premi) || 0;
                 });
                 const metode = k.pajakMetode || 'NET';
@@ -2549,7 +2922,7 @@
             });
             xml += `\t</ListOfA1>\n</A1Bulk>`;
             const fileTag = mode === 'bulan' ? periodeSel : (mode === 'resign' ? `Resign_${year}` : `Tahunan_${year}`);
-            downloadBlob(xml, `BPA1_Coretax_PT_PAM_${fileTag}.xml`, 'application/xml;charset=UTF-8');
+            downloadBlob(xml, `BPA1_Coretax_${namaFile()}_${fileTag}.xml`, 'application/xml;charset=UTF-8');
             await logAudit('EXPORT_BPA1', `Export BPA1 XML (${modeLabel}): ${items.length} karyawan`);
             let msg = `Export BPA1 XML ${modeLabel} berhasil (${items.length} karyawan):\n${items.map(i => '- ' + i.k.nama).join('\n')}\n\nNPWP pemotong: ${npwp}\nNITKU: ${nitku}`;
             if (skipped.length) msg += `\n\nBELUM BISA DIEXPORT:\n- ${skipped.join('\n- ')}`;
@@ -2607,7 +2980,7 @@
                     tfoot td { border: 1px solid #000; padding: 2px 3px; }
                 </style></head><body>
                 <div class="header">
-                    <h1>PT PRIMA ANUGERAH MAKMUR</h1>
+                    <h1>${esc(namaPT().toUpperCase())}</h1>
                     <h2>REKAPITULASI PENGGAJIAN & PPH 21 - PERIODE ${esc(periodeUpper)}</h2>
                     <p>NPWP Pemotong: ${esc(formatNPWPDisplay(globalDirektur.npwpPemotong))}</p>
                 </div>
@@ -2651,7 +3024,7 @@
             set('slip-nama', k.nama); set('slip-jabatan', k.jabatan || '-'); set('slip-nik', k.nik || '-');
             set('slip-status-kerja', k.statusKerja === 'PKWT' ? 'Kontrak (PKWT)' : 'Tetap (PKWTT)');
             set('slip-gaji-pokok', rp(r.gp)); set('slip-tunjangan', rp(r.tunjLainnya));
-            set('slip-gratifikasi', rp(r.gratifikasi)); set('slip-thr', rp(r.thr));
+            set('slip-gratifikasi', rp(r.bonus)); set('slip-premi', rp(r.premi)); set('slip-thr', rp(r.thr));
             document.getElementById('slip-tunj-pajak-row').style.display = (Math.abs(r.tunjPajak) > 0.005) ? 'flex' : 'none';
             set('slip-tunj-pajak-label', r.tunjPajak < 0 ? 'Koreksi Tunjangan PPh 21 (kelebihan):' : 'Tunjangan Pajak:');
             set('slip-tunj-pajak', rp(r.tunjPajak));
@@ -2667,7 +3040,7 @@
             set('slip-pinjaman', rp(r.cicilan));
             set('slip-thp-total', rp(r.thp));
             set('slip-nama-karyawan-ttd', `( ${k.nama} )`);
-            set('slip-nama-direktur', `( ${globalDirektur.nama || 'ABDUL HALEK'} )`);
+            set('slip-nama-direktur', `( ${globalDirektur.nama || '..........................'} )`);
 
             const bulanIndo = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
             const [yP, mP] = periode.split('-');
@@ -2683,14 +3056,19 @@
         // ---------- Direktur & Audit ----------
         async function saveDirektur(e) {
             e.preventDefault();
+            const namaPTBaru = document.getElementById('dir-namapt').value.trim();
             const namaDir = document.getElementById('dir-nama').value.trim();
             const npwpDir = document.getElementById('dir-npwp').value.trim();
             const nitkuDir = document.getElementById('dir-nitku').value.trim();
             const kotaDir = document.getElementById('dir-kota').value.trim();
-            globalDirektur.nama = namaDir; globalDirektur.npwpPemotong = npwpDir; globalDirektur.nitkuPemotong = nitkuDir; globalDirektur.kota = kotaDir;
-            await db.collection('settings').doc('direktur').set({ nama: namaDir, npwpPemotong: npwpDir, nitkuPemotong: nitkuDir, kota: kotaDir }, { merge: true });
-            await logAudit('UPDATE_DIREKTUR', `Mengubah data direktur & NPWP perusahaan (${npwpDir})`);
-            alert('Data Direktur & Perusahaan berhasil disimpan secara permanen!');
+            if (!namaPTBaru) { alert('Nama PT wajib diisi.'); return; }
+            const digits = npwpDir.replace(/\D/g, '');
+            if (digits.length !== 15 && digits.length !== 16) { alert('NPWP PT harus 15 atau 16 digit angka.'); return; }
+            globalDirektur.namaPT = namaPTBaru; globalDirektur.nama = namaDir; globalDirektur.npwpPemotong = npwpDir; globalDirektur.nitkuPemotong = nitkuDir; globalDirektur.kota = kotaDir;
+            await db.collection('settings').doc('direktur').set({ namaPT: namaPTBaru, nama: namaDir, npwpPemotong: npwpDir, nitkuPemotong: nitkuDir, kota: kotaDir }, { merge: true });
+            await logAudit('UPDATE_PENGATURAN_PT', `Mengubah pengaturan PT: ${namaPTBaru}, NPWP ${npwpDir}, direktur ${namaDir}`);
+            applyBranding();
+            alert('Pengaturan PT berhasil disimpan secara permanen!');
             renderSlipGaji();
         }
 
