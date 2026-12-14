@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Payroll & PPh 21 v2.9.0</title>
+    <title>Payroll & PPh 21 v2.10.0</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
@@ -169,7 +169,7 @@
             <div class="text-center mb-6">
                 <span class="brand-mark mb-3">P</span>
                 <h1 class="text-2xl font-semibold text-slate-900">Payroll &amp; PPh 21</h1>
-                <p class="text-xs text-slate-500 mt-1">Sistem Payroll & PPh 21 TER / Pasal 17 · v2.9.0</p>
+                <p class="text-xs text-slate-500 mt-1">Sistem Payroll & PPh 21 TER / Pasal 17 · v2.10.0</p>
             </div>
             <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
                 <div>
@@ -193,7 +193,7 @@
         <aside id="sidebar" class="no-print">
             <div class="sb-head">
                 <div class="sb-title" id="sb-pt-name">Nama PT</div>
-                <div class="sb-sub">Payroll &amp; Tax · v2.9.0</div>
+                <div class="sb-sub">Payroll &amp; Tax · v2.10.0</div>
             </div>
             <nav class="sb-nav">
                 <button onclick="switchTab('dashboard')" class="tab-btn rounded-lg hover:bg-slate-100 text-slate-700 active-tab bg-blue-50 text-blue-600 font-bold" id="btn-dashboard">Dashboard</button>
@@ -208,6 +208,8 @@
                 <button onclick="switchTab('pph-akhir')" class="tab-btn rounded-lg hover:bg-slate-100 text-slate-700" id="btn-pph-akhir">PPh 21 Akhir Tahun</button>
                 <button onclick="switchTab('slip')" class="tab-btn rounded-lg hover:bg-slate-100 text-slate-700" id="btn-slip">Cetak Slip Gaji</button>
                 <button onclick="switchTab('direktur')" class="tab-btn rounded-lg hover:bg-slate-100 text-slate-700 superuser-only hidden" id="btn-direktur">Pengaturan PT</button>
+                <button onclick="switchTab('tarif')" class="tab-btn rounded-lg hover:bg-slate-100 text-slate-700 superuser-only hidden" id="btn-tarif">Konfigurasi Tarif</button>
+                <button onclick="switchTab('restore')" class="tab-btn rounded-lg hover:bg-slate-100 text-slate-700 superuser-only hidden" id="btn-restore">Backup &amp; Restore</button>
                 <button onclick="switchTab('audit')" class="tab-btn rounded-lg hover:bg-slate-100 text-slate-700 superuser-only hidden" id="btn-audit">Audit Log</button>
                 <button onclick="switchTab('pesangon')" class="tab-btn rounded-lg hover:bg-slate-100 text-slate-700" id="btn-pesangon">PPh 21 Pesangon</button>
             </nav>
@@ -580,6 +582,51 @@
             </section>
 
             <!-- TAB 9: AUDIT LOG -->
+
+            <!-- TAB: KONFIGURASI TARIF -->
+            <section id="tab-tarif" class="tab-content hidden">
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-4">
+                    <h3 class="font-semibold text-lg text-slate-800">Konfigurasi Tarif & Parameter</h3>
+                    <p class="text-xs text-slate-500 mb-2">TER, Pasal 17, PTKP, batas JP, tarif BPJS, tarif pesangon, biaya jabatan, kode objek pajak, dan isian dokumen BP21. Diubah lewat Excel tanpa deploy ulang. Setiap perubahan disimpan sebagai <b>versi dengan bulan mulai berlaku</b>, sehingga bulan-bulan lama tidak ikut berubah.</p>
+                    <p id="tarif-aktif" class="text-xs text-slate-700 mb-3"></p>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="exportTarifAktif()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-2 rounded-lg font-bold">Export Excel (versi yang aktif)</button>
+                        <button onclick="document.getElementById('tarif-file').click()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-2 rounded-lg font-bold">Import Excel</button>
+                        <button onclick="resetTarif()" class="border border-red-300 text-red-700 hover:bg-red-50 text-xs px-3 py-2 rounded-lg font-medium">Reset ke Bawaan Aplikasi</button>
+                        <input type="file" id="tarif-file" accept=".xlsx,.xls" class="hidden" onchange="handleTarifFile(this)">
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-2">Cara edit: Export Excel, ubah angkanya di Excel (ikuti sheet Petunjuk), isi bulan berlaku mulai di sheet Info, lalu Import Excel.</p>
+                </div>
+                <div id="tarif-import-panel"></div>
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden mb-4">
+                    <div class="p-3 border-b font-semibold text-base text-slate-800">Daftar versi tarif</div>
+                    <div class="overflow-x-auto" style="max-height:none">
+                        <table class="w-full text-xs text-left">
+                            <thead class="bg-slate-50 border-b uppercase text-slate-500"><tr><th class="p-2">Berlaku mulai</th><th class="p-2">Keterangan</th><th class="p-2">Disimpan</th><th class="p-2">Oleh</th><th class="p-2 text-right">Aksi</th></tr></thead>
+                            <tbody id="tarif-versi-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                    <h4 id="tarif-view-title" class="font-semibold text-slate-800 mb-2">Isi versi</h4>
+                    <div id="tarif-view"></div>
+                </div>
+            </section>
+
+            <!-- TAB: RESTORE BACKUP -->
+            <section id="tab-restore" class="tab-content hidden">
+                <div class="bg-white p-5 rounded-xl border max-w-3xl mx-auto shadow-sm">
+                    <h3 class="font-semibold text-lg text-slate-800 mb-1">Backup & Restore</h3>
+                    <p class="text-xs text-slate-500 mb-3">Backup berisi karyawan, gaji bulanan, pesangon, pinjaman, pengaturan (termasuk konfigurasi tarif), dan audit log. Restore hanya untuk superuser.</p>
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        <button onclick="downloadBackup()" class="bg-slate-800 text-white text-xs px-3 py-2 rounded-lg font-bold">Backup Data Sekarang</button>
+                        <button onclick="document.getElementById('restore-file').click()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-2 rounded-lg font-bold">Pilih File Backup (.json) untuk Restore</button>
+                        <input type="file" id="restore-file" accept=".json,application/json" class="hidden" onchange="handleRestoreFile(this)">
+                    </div>
+                    <div id="restore-panel"></div>
+                </div>
+            </section>
+
             <section id="tab-audit" class="tab-content hidden">
                 <div class="flex justify-between items-center mb-4">
                     <h3 class="font-semibold text-lg text-slate-800">Audit Log Aktivitas Admin</h3>
@@ -859,6 +906,7 @@
     <script src="firebase-config.js"></script>
     <script>
         /* =========================================================================
+           v2.10.0 (Tahap 6): menu Konfigurasi Tarif (Firestore settings/tarif, berversi per bulan mulai berlaku, export/import Excel) + menu Restore Backup; backup kini memuat pesangon.
            v2.9.0 (Tahap 5, keamanan): login hanya Firebase Authentication (email + password); login lama (hash di kode) dihapus;
                    daftar email superuser dari firebase-config.js; auto-logout bila tidak aktif; tombol Lupa password.
                    Pengamanan data yang sebenarnya ada di Firestore rules (lihat firestore.rules).
@@ -897,7 +945,7 @@
                       berkurang otomatis; periode slip dari periode data; escape HTML (XSS);
                       login Firebase Auth (email) + login lama (hash) sementara.
            ========================================================================= */
-        const APP_VERSION = '2.9.0';
+        const APP_VERSION = '2.10.0';
 
         // ---- Login: Firebase Authentication (email + password) ----
         // Daftar email superuser dibaca dari firebase-config.js (window.SUPERUSER_EMAILS).
@@ -929,11 +977,11 @@
             'TK/0': 54000000, 'TK/1': 58500000, 'TK/2': 63000000, 'TK/3': 67500000,
             'K/0': 58500000, 'K/1': 63000000, 'K/2': 67500000, 'K/3': 72000000
         };
-        const MAX_DASAR_BPJS_KES = 12000000;
-        const MAX_BPJS_KES_TAMBAHAN = 5;
-        const BIAYA_JABATAN_RATE = 0.05;
-        const BIAYA_JABATAN_MAX_BULAN = 500000;
-        const BIAYA_JABATAN_MAX_TAHUN = 6000000;
+        let MAX_DASAR_BPJS_KES = 12000000;
+        let MAX_BPJS_KES_TAMBAHAN = 5;
+        let BIAYA_JABATAN_RATE = 0.05;
+        let BIAYA_JABATAN_MAX_BULAN = 500000;
+        let BIAYA_JABATAN_MAX_TAHUN = 6000000;
         // Batas upah iuran JP naik tiap Maret (sumber: surat BPJS Ketenagakerjaan).
         const JP_CAP_TABLE = [
             ['2026-03', 11086300],
@@ -962,9 +1010,516 @@
         // Kode objek pajak & isian default bukti potong
         const KODE_OBJEK = { BPMP: '21-100-01', BP21_KARYAWAN: '21-100-01', BP21_LEPAS: '21-100-20', PESANGON: '21-401-01' };
         const BP21_DOKUMEN_DEFAULT = { Document: 'Other', DocumentNumber: '0' };
-        const DEEMED_LEPAS_DEFAULT = 50;
-        const PTKP_LEPAS = 'TK/0';
+        let DEEMED_LEPAS_DEFAULT = 50;
+        let PTKP_LEPAS = 'TK/0';
         /* ============================ AKHIR KONFIGURASI ============================ */
+
+        /* =========================================================================
+           ENGINE KONFIGURASI TARIF  (disimpan di Firestore: settings/tarif, berversi per bulan mulai berlaku)
+           Nilai di blok KONFIGURASI TARIF di atas = versi "Bawaan aplikasi" (berlaku sejak awal).
+           Versi buatan pengguna menimpa bawaan mulai bulan yang ditentukan. Bulan sebelumnya tetap memakai versi lama.
+           ========================================================================= */
+        const BPJS_DEF = [
+            ['TK', 'JHT_KARYAWAN', 'JHT Karyawan (%)'], ['TK', 'JHT_PERUSAHAAN', 'JHT Perusahaan (%)'],
+            ['TK', 'JP_KARYAWAN', 'JP Karyawan (%)'], ['TK', 'JP_PERUSAHAAN', 'JP Perusahaan (%)'],
+            ['TK', 'JKK', 'JKK Perusahaan (%)'], ['TK', 'JKM', 'JKM Perusahaan (%)'],
+            ['KES', 'KARYAWAN', 'Kesehatan Karyawan (%)'], ['KES', 'PERUSAHAAN', 'Kesehatan Perusahaan (%)']
+        ];
+        const LAIN_DEF = [
+            ['maxDasarBpjsKes', 'Maks Dasar BPJS Kesehatan (Rp)', 'num'],
+            ['maxBpjsKesTambahan', 'Maks Peserta BPJS Kes Tambahan', 'num'],
+            ['biayaJabatanRate', 'Biaya Jabatan (%)', 'pct'],
+            ['biayaJabatanMaxBulan', 'Biaya Jabatan Maks Per Bulan (Rp)', 'num'],
+            ['biayaJabatanMaxTahun', 'Biaya Jabatan Maks Per Tahun (Rp)', 'num'],
+            ['deemedLepasDefault', 'Deemed Default Pekerja Lepas (%)', 'num'],
+            ['ptkpLepas', 'PTKP Pekerja Lepas (contoh TK/0)', 'txt']
+        ];
+        const KODE_DEF = [['BPMP', 'Kode Objek BPMP'], ['BP21_KARYAWAN', 'Kode Objek BP21 Karyawan'], ['BP21_LEPAS', 'Kode Objek BP21 Pekerja Lepas'], ['PESANGON', 'Kode Objek Pesangon']];
+        const DOK_DEF = [['Document', 'Dokumen BP21 (Document)'], ['DocumentNumber', 'Nomor Dokumen BP21 (DocumentNumber)']];
+        const PTKP_KEYS = ['TK/0', 'TK/1', 'TK/2', 'TK/3', 'K/0', 'K/1', 'K/2', 'K/3'];
+        const pctOut = r => Number((r * 100).toPrecision(12));
+        const pctIn = p => Number((p / 100).toPrecision(12));
+
+        function tarifSnapshot() {
+            const inf = v => (v === Infinity ? null : v);
+            const ter = {};
+            Object.keys(TER_TABLES).forEach(c => { ter[c] = TER_TABLES[c].map(([b, r]) => [inf(b), r]); });
+            return {
+                ter,
+                pasal17: PASAL17_LAYERS.map(([b, r]) => [inf(b), r]),
+                ptkp: { ...PTKP_DICT },
+                jpCap: JP_CAP_TABLE.map(([p, c]) => [p, c]),
+                bpjs: JSON.parse(JSON.stringify(BPJS_RATE)),
+                pesangon: PESANGON_LAYERS.map(L => ({ label: L.label, min: L.min, max: inf(L.max), rate: L.rate })),
+                lain: { maxDasarBpjsKes: MAX_DASAR_BPJS_KES, maxBpjsKesTambahan: MAX_BPJS_KES_TAMBAHAN, biayaJabatanRate: BIAYA_JABATAN_RATE, biayaJabatanMaxBulan: BIAYA_JABATAN_MAX_BULAN, biayaJabatanMaxTahun: BIAYA_JABATAN_MAX_TAHUN, deemedLepasDefault: DEEMED_LEPAS_DEFAULT, ptkpLepas: PTKP_LEPAS },
+                kodeObjek: { ...KODE_OBJEK },
+                dokumen: { ...BP21_DOKUMEN_DEFAULT }
+            };
+        }
+
+        function applyTarif(c) {
+            const unl = v => (v === null || v === undefined ? Infinity : v);
+            ['A', 'B', 'C'].forEach(k => { TER_TABLES[k].length = 0; c.ter[k].forEach(([b, r]) => TER_TABLES[k].push([unl(b), r])); });
+            PASAL17_LAYERS.length = 0; c.pasal17.forEach(([b, r]) => PASAL17_LAYERS.push([unl(b), r]));
+            Object.keys(PTKP_DICT).forEach(k => { delete PTKP_DICT[k]; }); Object.assign(PTKP_DICT, c.ptkp);
+            JP_CAP_TABLE.length = 0; c.jpCap.forEach(x => JP_CAP_TABLE.push([x[0], x[1]])); JP_CAP_TABLE.sort((a, b) => b[0].localeCompare(a[0]));
+            Object.assign(BPJS_RATE.TK, c.bpjs.TK); Object.assign(BPJS_RATE.KES, c.bpjs.KES);
+            PESANGON_LAYERS.length = 0; c.pesangon.forEach(L => PESANGON_LAYERS.push({ label: L.label, min: L.min, max: unl(L.max), rate: L.rate }));
+            MAX_DASAR_BPJS_KES = c.lain.maxDasarBpjsKes; MAX_BPJS_KES_TAMBAHAN = c.lain.maxBpjsKesTambahan;
+            BIAYA_JABATAN_RATE = c.lain.biayaJabatanRate; BIAYA_JABATAN_MAX_BULAN = c.lain.biayaJabatanMaxBulan; BIAYA_JABATAN_MAX_TAHUN = c.lain.biayaJabatanMaxTahun;
+            DEEMED_LEPAS_DEFAULT = c.lain.deemedLepasDefault; PTKP_LEPAS = c.lain.ptkpLepas;
+            Object.assign(KODE_OBJEK, c.kodeObjek); Object.assign(BP21_DOKUMEN_DEFAULT, c.dokumen);
+        }
+
+        const TARIF_BAWAAN = tarifSnapshot();
+        const TARIF_BAWAAN_VERSI = { berlakuMulai: '0000-01', cfg: TARIF_BAWAAN, ket: 'Bawaan aplikasi', bawaan: true };
+        let tarifCustom = [];
+        let tarifApplied = TARIF_BAWAAN_VERSI;
+        let tarifLoaded = false;
+        let tarifViewKey = '';
+        let tarifImport = null;
+
+        function tarifAllVersions() { return [TARIF_BAWAAN_VERSI, ...tarifCustom].sort((a, b) => a.berlakuMulai.localeCompare(b.berlakuMulai)); }
+        function pickTarifVersion(periode) {
+            const p = normalizePeriode(periode) || '9999-12';
+            let pick = TARIF_BAWAAN_VERSI;
+            tarifAllVersions().forEach(v => { if (v.berlakuMulai <= p) pick = v; });
+            return pick;
+        }
+        // Pasang tarif yang berlaku pada periode tertentu (dipanggil sebelum setiap perhitungan).
+        function useTarif(periode) {
+            const v = pickTarifVersion(periode);
+            if (v !== tarifApplied) { applyTarif(v.cfg); tarifApplied = v; }
+            return v;
+        }
+        function labelVersi(v) { return v.berlakuMulai === '0000-01' ? 'Awal (bawaan)' : labelPeriode(v.berlakuMulai); }
+
+        function stableJson(v) { return JSON.stringify(v, (k, val) => (val && typeof val === 'object' && !Array.isArray(val)) ? Object.fromEntries(Object.entries(val).sort(([a], [b]) => a.localeCompare(b))) : val); }
+
+        function validateTarif(c) {
+            const e = [];
+            const isNum = v => typeof v === 'number' && isFinite(v);
+            const tabel = (nama, rows) => {
+                if (!Array.isArray(rows) || rows.length < 2) { e.push(`${nama}: minimal 2 baris.`); return; }
+                let prev = -Infinity;
+                rows.forEach((r, i) => {
+                    const last = i === rows.length - 1;
+                    if (last) { if (r[0] !== null) e.push(`${nama}: baris terakhir harus "TANPA BATAS".`); }
+                    else if (!isNum(r[0]) || r[0] <= prev) e.push(`${nama} baris ${i + 1}: batas atas harus angka dan lebih besar dari baris sebelumnya.`);
+                    else prev = r[0];
+                    if (!isNum(r[1]) || r[1] < 0 || r[1] > 1) e.push(`${nama} baris ${i + 1}: tarif harus antara 0 dan 100 persen.`);
+                });
+            };
+            if (!c || typeof c !== 'object') return ['Isi konfigurasi kosong.'];
+            ['A', 'B', 'C'].forEach(k => tabel('TER ' + k, c.ter && c.ter[k]));
+            tabel('Pasal 17', c.pasal17);
+            PTKP_KEYS.forEach(k => { if (!c.ptkp || !isNum(c.ptkp[k]) || c.ptkp[k] < 0) e.push(`PTKP ${k}: harus angka.`); });
+            if (!Array.isArray(c.jpCap) || !c.jpCap.length) e.push('Batas JP: minimal 1 baris.');
+            else c.jpCap.forEach((x, i) => { if (!/^\d{4}-\d{2}$/.test(String(x[0])) || !isNum(x[1]) || x[1] <= 0) e.push(`Batas JP baris ${i + 1}: periode harus YYYY-MM dan batas harus angka lebih dari 0.`); });
+            BPJS_DEF.forEach(([g, k, lab]) => { const v = c.bpjs && c.bpjs[g] && c.bpjs[g][k]; if (!isNum(v) || v < 0 || v > 1) e.push(`BPJS ${lab}: harus antara 0 dan 100.`); });
+            if (!Array.isArray(c.pesangon) || !c.pesangon.length) e.push('Pesangon: minimal 1 lapisan.');
+            else {
+                let prevMax = 0;
+                c.pesangon.forEach((L, i) => {
+                    const last = i === c.pesangon.length - 1;
+                    if (!L.label) e.push(`Pesangon baris ${i + 1}: nama lapisan kosong.`);
+                    if (!isNum(L.min) || L.min !== prevMax) e.push(`Pesangon baris ${i + 1}: batas minimum harus ${i === 0 ? '0' : 'sama dengan batas maksimum baris sebelumnya'}.`);
+                    if (last) { if (L.max !== null) e.push('Pesangon: baris terakhir harus tanpa batas maksimum.'); }
+                    else if (!isNum(L.max) || L.max <= L.min) e.push(`Pesangon baris ${i + 1}: batas maksimum harus lebih besar dari minimum.`);
+                    if (!isNum(L.rate) || L.rate < 0 || L.rate > 1) e.push(`Pesangon baris ${i + 1}: tarif harus antara 0 dan 100 persen.`);
+                    prevMax = L.max;
+                });
+            }
+            const l = c.lain || {};
+            ['maxDasarBpjsKes', 'maxBpjsKesTambahan', 'biayaJabatanMaxBulan', 'biayaJabatanMaxTahun'].forEach(k => { if (!isNum(l[k]) || l[k] <= 0) e.push(`Lainnya: ${k} harus angka lebih dari 0.`); });
+            if (!isNum(l.biayaJabatanRate) || l.biayaJabatanRate < 0 || l.biayaJabatanRate > 1) e.push('Lainnya: Biaya Jabatan harus antara 0 dan 100 persen.');
+            if (!isNum(l.deemedLepasDefault) || l.deemedLepasDefault < 1 || l.deemedLepasDefault > 100) e.push('Lainnya: Deemed default harus 1 sampai 100.');
+            if (!PTKP_KEYS.includes(l.ptkpLepas)) e.push('Lainnya: PTKP Pekerja Lepas harus salah satu dari ' + PTKP_KEYS.join(', ') + '.');
+            KODE_DEF.forEach(([k, lab]) => { if (!c.kodeObjek || !String(c.kodeObjek[k] || '').trim()) e.push(`${lab}: tidak boleh kosong.`); });
+            DOK_DEF.forEach(([k, lab]) => { if (!c.dokumen || !String(c.dokumen[k] || '').trim()) e.push(`${lab}: tidak boleh kosong.`); });
+            return e;
+        }
+
+        function diffTarif(a, b) {
+            const sec = c => ({ 'TER A': c.ter.A, 'TER B': c.ter.B, 'TER C': c.ter.C, 'Pasal 17': c.pasal17, 'PTKP': c.ptkp, 'Batas JP': c.jpCap, 'BPJS': c.bpjs, 'Pesangon': c.pesangon, 'Lainnya': c.lain, 'Kode objek': c.kodeObjek, 'Dokumen BP21': c.dokumen });
+            const A = sec(a), B = sec(b), changed = [], same = [];
+            Object.keys(A).forEach(k => (stableJson(A[k]) === stableJson(B[k]) ? same : changed).push(k));
+            return { changed, same };
+        }
+
+        async function loadTarifConfig() {
+            tarifCustom = [];
+            try {
+                const d = await db.collection('settings').doc('tarif').get();
+                if (d.exists && d.data().versions) {
+                    JSON.parse(d.data().versions).forEach(v => {
+                        const err = validateTarif(v.cfg);
+                        if (/^\d{4}-\d{2}$/.test(v.berlakuMulai || '') && !err.length) tarifCustom.push(v);
+                        else alert(`Konfigurasi tarif berlaku mulai ${v.berlakuMulai} tidak valid dan DIABAIKAN:\n- ` + err.slice(0, 5).join('\n- '));
+                    });
+                }
+            } catch (err) { console.error('Gagal memuat konfigurasi tarif:', err); }
+            tarifLoaded = true; tarifApplied = null;
+            useTarif(getSelectedPeriode());
+        }
+
+        async function persistTarif(next, aksi) {
+            const ref = db.collection('settings').doc('tarif');
+            const now = new Date().toISOString(), oleh = currentUser ? currentUser.name : '';
+            const prev = await ref.get();
+            if (prev.exists) await db.collection('settings').doc('tarif_prev').set({ versions: prev.data().versions || '[]', savedAt: now, savedBy: oleh });
+            await ref.set({ versions: JSON.stringify(next), updatedAt: now, updatedBy: oleh });
+            tarifCustom = next; tarifApplied = null; useTarif(getSelectedPeriode());
+            await logAudit('UPDATE_TARIF', aksi);
+            tarifImport = null;
+            const fi = document.getElementById('tarif-file'); if (fi) fi.value = '';
+            await loadGlobalData();
+            renderTarifTab();
+        }
+
+        // ---------- Excel: export ----------
+        function tarifToWorkbook(v) {
+            const c = v.cfg, wb = XLSX.utils.book_new();
+            const add = (name, aoa, w) => { const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = (w || [34, 22, 22, 18]).map(x => ({ wch: x })); XLSX.utils.book_append_sheet(wb, ws, name); };
+            add('Petunjuk', [
+                ['PETUNJUK MENGEDIT KONFIGURASI TARIF'],
+                ['1. Edit hanya ANGKA di kolom nilai. Jangan mengubah nama sheet, urutan kolom, atau tulisan di kolom pertama sheet Info, BPJS, Lainnya.'],
+                ['2. Tarif ditulis dalam PERSEN. Contoh: 0,25 berarti 0,25 persen. Jangan menulis 0,0025.'],
+                ['3. Batas atas harus makin besar ke bawah. Baris paling bawah diisi TANPA BATAS (atau dikosongkan).'],
+                ['4. Sheet Info: isi Berlaku Mulai dengan bulan pertama tarif ini dipakai, format YYYY-MM (contoh 2027-01). Bulan sebelumnya tetap memakai tarif lama.'],
+                ['5. Simpan file, lalu di aplikasi buka menu Konfigurasi Tarif dan klik Import Excel. Aplikasi memeriksa isi dan menampilkan ringkasan sebelum disimpan.'],
+                ['6. Sheet Petunjuk diabaikan saat import.']
+            ], [120]);
+            add('Info', [['Parameter', 'Nilai'], ['Berlaku Mulai (YYYY-MM)', v.berlakuMulai === '0000-01' ? getSelectedPeriode() : v.berlakuMulai], ['Keterangan', v.ket && !v.bawaan ? v.ket : '']]);
+            ['A', 'B', 'C'].forEach(k => add('TER_' + k, [['Batas Atas Bruto Sebulan (Rp)', 'Tarif (%)'], ...c.ter[k].map(([b, r]) => [b === null ? 'TANPA BATAS' : b, pctOut(r)])]));
+            add('Pasal17', [['Batas Atas PKP Setahun (Rp)', 'Tarif (%)'], ...c.pasal17.map(([b, r]) => [b === null ? 'TANPA BATAS' : b, pctOut(r)])]);
+            add('PTKP', [['Status', 'PTKP Setahun (Rp)'], ...PTKP_KEYS.map(k => [k, c.ptkp[k]])]);
+            add('Batas_JP', [['Berlaku Mulai (YYYY-MM, 0000-01 = awal)', 'Batas Upah JP (Rp)'], ...c.jpCap.map(x => [x[0], x[1]])], [40, 24]);
+            add('BPJS', [['Parameter', 'Nilai (%)'], ...BPJS_DEF.map(([g, k, lab]) => [lab, pctOut(c.bpjs[g][k])])]);
+            add('Pesangon', [['Nama Lapisan', 'Batas Minimum (Rp)', 'Batas Maksimum (Rp)', 'Tarif (%)'], ...c.pesangon.map(L => [L.label, L.min, L.max === null ? 'TANPA BATAS' : L.max, pctOut(L.rate)])], [38, 22, 22, 12]);
+            add('Lainnya', [['Parameter', 'Nilai'],
+                ...LAIN_DEF.map(([k, lab, t]) => [lab, t === 'pct' ? pctOut(c.lain[k]) : c.lain[k]]),
+                ...KODE_DEF.map(([k, lab]) => [lab, c.kodeObjek[k]]),
+                ...DOK_DEF.map(([k, lab]) => [lab, c.dokumen[k]])], [44, 26]);
+            return wb;
+        }
+
+        function exportTarifExcel(key) {
+            const v = tarifAllVersions().find(x => x.berlakuMulai === key);
+            if (!v) return;
+            XLSX.writeFile(tarifToWorkbook(v), `Konfigurasi_Tarif_${namaFile()}_${key === '0000-01' ? 'bawaan' : key}.xlsx`);
+        }
+
+        // ---------- Excel: import ----------
+        function numID(v) {
+            if (typeof v === 'number') return v;
+            let s = String(v === null || v === undefined ? '' : v).trim().replace(/%/g, '').replace(/\s/g, '').replace(/^Rp/i, '');
+            if (s === '') return NaN;
+            if (s.includes(',') && s.includes('.')) s = s.replace(/\./g, '').replace(',', '.');
+            else if (s.includes(',')) s = s.replace(',', '.');
+            else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+            const n = Number(s);
+            return isFinite(n) ? n : NaN;
+        }
+        const isUnlimitedCell = v => v === '' || v === null || v === undefined || /tanpa|∞|inf|unlimited|^-$/i.test(String(v).trim());
+
+        function parseTarifWorkbook(wb) {
+            const err = [];
+            const rowsOf = name => {
+                const ws = wb.Sheets[name];
+                if (!ws) { err.push(`Sheet "${name}" tidak ditemukan.`); return []; }
+                return XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true }).slice(1).filter(r => r.some(x => String(x).trim() !== ''));
+            };
+            const keyVal = (name, def) => { const m = {}; rowsOf(name).forEach(r => { m[String(r[0]).trim()] = r[1]; }); return m; };
+            const pairs = (name, label) => rowsOf(name).map((r, i) => {
+                const b = isUnlimitedCell(r[0]) ? null : numID(r[0]); const t = numID(r[1]);
+                if (b !== null && isNaN(b)) err.push(`${label} baris ${i + 1}: batas atas bukan angka.`);
+                if (isNaN(t)) err.push(`${label} baris ${i + 1}: tarif bukan angka.`);
+                return [isNaN(b) ? 0 : b, isNaN(t) ? 0 : pctIn(t)];
+            });
+            const info = keyVal('Info');
+            const cfg = { ter: {}, bpjs: { TK: { JKK_LABEL: TARIF_BAWAAN.bpjs.TK.JKK_LABEL }, KES: {} }, kodeObjek: {}, dokumen: {}, lain: {} };
+            ['A', 'B', 'C'].forEach(k => { cfg.ter[k] = pairs('TER_' + k, 'TER ' + k); });
+            cfg.pasal17 = pairs('Pasal17', 'Pasal 17');
+            cfg.ptkp = {};
+            const ptkpRows = keyVal('PTKP');
+            PTKP_KEYS.forEach(k => { const n = numID(ptkpRows[k]); if (isNaN(n)) err.push(`PTKP ${k}: tidak ditemukan atau bukan angka.`); cfg.ptkp[k] = isNaN(n) ? 0 : n; });
+            cfg.jpCap = rowsOf('Batas_JP').map((r, i) => {
+                const n = numID(r[1]); if (isNaN(n)) err.push(`Batas JP baris ${i + 1}: batas bukan angka.`);
+                return [String(r[0]).trim(), isNaN(n) ? 0 : n];
+            });
+            const bp = keyVal('BPJS');
+            BPJS_DEF.forEach(([g, k, lab]) => { const n = numID(bp[lab]); if (isNaN(n)) err.push(`BPJS "${lab}": tidak ditemukan atau bukan angka.`); cfg.bpjs[g][k] = isNaN(n) ? 0 : pctIn(n); });
+            cfg.pesangon = rowsOf('Pesangon').map((r, i) => {
+                const mn = numID(r[1]), mx = isUnlimitedCell(r[2]) ? null : numID(r[2]), t = numID(r[3]);
+                if (isNaN(mn)) err.push(`Pesangon baris ${i + 1}: batas minimum bukan angka.`);
+                if (mx !== null && isNaN(mx)) err.push(`Pesangon baris ${i + 1}: batas maksimum bukan angka.`);
+                if (isNaN(t)) err.push(`Pesangon baris ${i + 1}: tarif bukan angka.`);
+                return { label: String(r[0]).trim(), min: isNaN(mn) ? 0 : mn, max: (mx !== null && isNaN(mx)) ? 0 : mx, rate: isNaN(t) ? 0 : pctIn(t) };
+            });
+            const ln = keyVal('Lainnya');
+            LAIN_DEF.forEach(([k, lab, t]) => {
+                if (!(lab in ln)) { err.push(`Lainnya: parameter "${lab}" tidak ditemukan.`); return; }
+                if (t === 'txt') cfg.lain[k] = String(ln[lab]).trim();
+                else { const n = numID(ln[lab]); if (isNaN(n)) err.push(`Lainnya "${lab}": bukan angka.`); cfg.lain[k] = isNaN(n) ? 0 : (t === 'pct' ? pctIn(n) : n); }
+            });
+            KODE_DEF.forEach(([k, lab]) => { if (!(lab in ln)) err.push(`Lainnya: parameter "${lab}" tidak ditemukan.`); cfg.kodeObjek[k] = String(ln[lab] === undefined ? '' : ln[lab]).trim(); });
+            DOK_DEF.forEach(([k, lab]) => { if (!(lab in ln)) err.push(`Lainnya: parameter "${lab}" tidak ditemukan.`); cfg.dokumen[k] = String(ln[lab] === undefined ? '' : ln[lab]).trim(); });
+            let mulai = info['Berlaku Mulai (YYYY-MM)'];
+            mulai = (typeof mulai === 'number') ? '' : String(mulai === undefined ? '' : mulai).trim().substring(0, 7);
+            const ket = String(info['Keterangan'] === undefined ? '' : info['Keterangan']).trim();
+            if (!err.length) validateTarif(cfg).forEach(m => err.push(m));
+            return { cfg, mulai, ket, errors: err };
+        }
+
+        function handleTarifFile(input) {
+            const f = input.files && input.files[0];
+            if (!f) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const wb = XLSX.read(new Uint8Array(reader.result), { type: 'array' });
+                    tarifImport = parseTarifWorkbook(wb);
+                    tarifImport.namaFile = f.name;
+                } catch (e) { tarifImport = { cfg: null, mulai: '', ket: '', errors: ['File Excel tidak bisa dibaca: ' + e.message], namaFile: f.name }; }
+                renderTarifImportPanel();
+            };
+            reader.readAsArrayBuffer(f);
+        }
+
+        function renderTarifImportPanel() {
+            const box = document.getElementById('tarif-import-panel');
+            if (!tarifImport) { box.innerHTML = ''; return; }
+            const t = tarifImport;
+            if (t.errors.length) {
+                box.innerHTML = `<div class="bg-red-50 border border-red-200 rounded-xl p-4 mb-4"><p class="font-bold text-red-700 text-sm mb-1">File "${esc(t.namaFile)}" belum bisa dipakai (${t.errors.length} masalah):</p><ul class="list-disc ml-5 text-xs text-red-700">${t.errors.slice(0, 25).map(m => `<li>${esc(m)}</li>`).join('')}</ul>${t.errors.length > 25 ? '<p class="text-xs text-red-700 mt-1">... dan lainnya.</p>' : ''}<p class="text-xs text-slate-600 mt-2">Perbaiki file Excel lalu Import lagi. Tidak ada data yang berubah.</p></div>`;
+                return;
+            }
+            const mulaiEl = document.getElementById('tarif-mulai');
+            const mulai = (mulaiEl && mulaiEl.value) || (/^\d{4}-\d{2}$/.test(t.mulai) ? t.mulai : getSelectedPeriode());
+            const base = pickTarifVersion(mulai);
+            const d = diffTarif(base.cfg, t.cfg);
+            box.innerHTML = `<div class="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-4">
+                <p class="font-bold text-sm text-amber-900 mb-2">File "${esc(t.namaFile)}" valid. Cek ringkasan sebelum menyimpan.</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-2">
+                    <div><label class="text-xs font-semibold text-slate-700">Berlaku mulai bulan</label><input type="month" id="tarif-mulai" value="${esc(mulai)}" onchange="renderTarifImportPanel()" class="w-full border rounded p-2 text-sm font-bold"></div>
+                    <div class="md:col-span-2"><label class="text-xs font-semibold text-slate-700">Keterangan (misalnya: dasar peraturan)</label><input type="text" id="tarif-ket" value="${esc(t.ket)}" class="w-full border rounded p-2 text-sm"></div>
+                </div>
+                <p class="text-xs text-slate-700">Dibandingkan dengan versi yang berlaku pada bulan itu (<b>${esc(labelVersi(base))}</b>):</p>
+                <p class="text-xs mt-1"><b class="text-red-700">Berubah:</b> ${d.changed.length ? esc(d.changed.join(', ')) : 'tidak ada perubahan'}</p>
+                <p class="text-xs"><b class="text-slate-600">Sama:</b> ${esc(d.same.join(', ') || '-')}</p>
+                <p class="text-xs text-amber-900 mt-2">Tarif ini hanya dipakai untuk periode <b>${esc(mulai)}</b> dan sesudahnya. Periode sebelumnya tetap memakai versi lama.</p>
+                <div class="flex gap-2 mt-3"><button onclick="simpanTarifImport()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-4 py-2 rounded-lg font-bold">Simpan sebagai versi baru</button><button onclick="batalTarifImport()" class="border text-xs px-4 py-2 rounded-lg font-medium">Batal</button></div></div>`;
+        }
+        function batalTarifImport() { tarifImport = null; const fi = document.getElementById('tarif-file'); if (fi) fi.value = ''; renderTarifImportPanel(); }
+
+        async function simpanTarifImport() {
+            const t = tarifImport;
+            if (!t || t.errors.length) return;
+            const mulai = document.getElementById('tarif-mulai').value;
+            const ket = document.getElementById('tarif-ket').value.trim();
+            if (!/^\d{4}-\d{2}$/.test(mulai) || mulai <= '0000-01') { alert('Isi bulan berlaku mulai.'); return; }
+            const ada = tarifCustom.find(v => v.berlakuMulai === mulai);
+            const d = diffTarif(pickTarifVersion(mulai).cfg, t.cfg);
+            if (!d.changed.length && !ada && !confirm('Tidak ada perubahan dibanding versi yang berlaku. Tetap simpan sebagai versi baru?')) return;
+            if (!confirm(`Simpan konfigurasi tarif berlaku mulai ${mulai}?${ada ? '\n\nVersi bulan itu yang sudah ada akan DITIMPA.' : ''}\n\nPerhitungan dari periode ${mulai} ke atas akan memakai tarif ini. Periode sebelumnya tidak berubah.`)) return;
+            const next = tarifCustom.filter(v => v.berlakuMulai !== mulai).concat([{ berlakuMulai: mulai, cfg: t.cfg, ket, diubah: new Date().toISOString(), oleh: currentUser ? currentUser.name : '' }]);
+            try { await persistTarif(next, `Simpan versi tarif berlaku mulai ${mulai}; berubah: ${d.changed.join(', ') || '-'}`); alert('Konfigurasi tarif tersimpan.'); }
+            catch (err) { console.error(err); alert('Gagal menyimpan: ' + err.message); }
+        }
+
+        async function hapusTarifVersi(key) {
+            const v = tarifCustom.find(x => x.berlakuMulai === key);
+            if (!v || !confirm(`Hapus versi tarif berlaku mulai ${key}?\n\nPeriode ${key} ke atas akan kembali memakai versi sebelumnya.`)) return;
+            try { await persistTarif(tarifCustom.filter(x => x.berlakuMulai !== key), `Hapus versi tarif ${key}`); } catch (err) { alert('Gagal menghapus: ' + err.message); }
+        }
+
+        async function resetTarif() {
+            if (!tarifCustom.length) { alert('Tidak ada versi buatan sendiri. Sudah memakai tarif bawaan aplikasi.'); return; }
+            if (prompt(`Semua ${tarifCustom.length} versi tarif buatan sendiri akan dihapus dan kembali ke tarif bawaan aplikasi. Ketik RESET untuk lanjut:`) !== 'RESET') return;
+            try { await persistTarif([], 'Reset konfigurasi tarif ke bawaan aplikasi'); } catch (err) { alert('Gagal reset: ' + err.message); }
+        }
+
+        function tarifDetailHtml(c) {
+            const rp = v => (v === null ? 'Tanpa batas' : 'Rp ' + formatRibuan(v));
+            const pc = r => pctOut(r) + '%';
+            const tbl = (head, rows) => `<div class="overflow-x-auto" style="max-height:none"><table class="w-full text-xs border-collapse"><thead><tr>${head.map(h => `<th class="p-1.5 border text-left">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(x => `<td class="p-1.5 border">${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+            const sec = (j, inner) => `<details class="mb-2 border rounded-lg"><summary class="cursor-pointer font-semibold text-sm p-2 bg-slate-50 rounded-lg">${j}</summary><div class="p-2">${inner}</div></details>`;
+            let h = '';
+            ['A', 'B', 'C'].forEach(k => { h += sec(`Tabel TER kategori ${k}`, tbl(['Bruto sebulan sampai dengan', 'Tarif'], c.ter[k].map(([b, r]) => [rp(b), pc(r)]))); });
+            h += sec('Tarif Pasal 17', tbl(['PKP setahun sampai dengan', 'Tarif'], c.pasal17.map(([b, r]) => [rp(b), pc(r)])));
+            h += sec('PTKP', tbl(['Status', 'PTKP setahun'], PTKP_KEYS.map(k => [esc(k), rp(c.ptkp[k])])));
+            h += sec('Batas upah JP', tbl(['Berlaku mulai', 'Batas upah'], c.jpCap.map(x => [esc(x[0]), rp(x[1])])));
+            h += sec('Tarif BPJS', tbl(['Parameter', 'Tarif'], BPJS_DEF.map(([g, k, lab]) => [esc(lab), pc(c.bpjs[g][k])])));
+            h += sec('Lapisan tarif pesangon', tbl(['Lapisan', 'Minimum', 'Maksimum', 'Tarif'], c.pesangon.map(L => [esc(L.label), rp(L.min), rp(L.max), pc(L.rate)])));
+            h += sec('Parameter lainnya, kode objek, dokumen BP21', tbl(['Parameter', 'Nilai'], [
+                ...LAIN_DEF.map(([k, lab, t]) => [esc(lab), t === 'pct' ? pc(c.lain[k]) : (t === 'num' && c.lain[k] > 1000 ? rp(c.lain[k]) : esc(c.lain[k]))]),
+                ...KODE_DEF.map(([k, lab]) => [esc(lab), esc(c.kodeObjek[k])]), ...DOK_DEF.map(([k, lab]) => [esc(lab), esc(c.dokumen[k])])]));
+            return h;
+        }
+
+        function tarifLihat(key) { tarifViewKey = key; renderTarifTab(); }
+
+        function renderTarifTab() {
+            const per = getSelectedPeriode();
+            const act = pickTarifVersion(per);
+            const all = tarifAllVersions();
+            if (!tarifViewKey || !all.some(v => v.berlakuMulai === tarifViewKey)) tarifViewKey = act.berlakuMulai;
+            document.getElementById('tarif-aktif').innerHTML = `Periode terpilih <b>${esc(per)}</b> memakai versi: <b>${esc(labelVersi(act))}</b>${act.ket && !act.bawaan ? ' (' + esc(act.ket) + ')' : ''}.`;
+            document.getElementById('tarif-versi-body').innerHTML = all.map(v => `<tr class="border-b bg-white ${v === act ? 'font-semibold' : ''}">
+                <td class="p-2">${esc(labelVersi(v))} ${v === act ? '<span class="bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded text-[10px] font-bold">AKTIF DI PERIODE INI</span>' : ''}</td>
+                <td class="p-2">${esc(v.ket || '-')}</td>
+                <td class="p-2 text-slate-500">${v.diubah ? esc(new Date(v.diubah).toLocaleString('id-ID')) : '-'}</td>
+                <td class="p-2 text-slate-500">${esc(v.oleh || '-')}</td>
+                <td class="p-2 text-right whitespace-nowrap">
+                    <button onclick="tarifLihat('${v.berlakuMulai}')" class="text-blue-600 hover:underline font-semibold mr-2">Lihat</button>
+                    <button onclick="exportTarifExcel('${v.berlakuMulai}')" class="text-emerald-700 hover:underline font-semibold mr-2">Export Excel</button>
+                    ${v.bawaan ? '' : `<button onclick="hapusTarifVersi('${v.berlakuMulai}')" class="text-red-600 hover:underline font-semibold">Hapus</button>`}
+                </td></tr>`).join('');
+            const vv = all.find(v => v.berlakuMulai === tarifViewKey) || act;
+            document.getElementById('tarif-view-title').innerText = `Isi versi: ${labelVersi(vv)}`;
+            document.getElementById('tarif-view').innerHTML = tarifDetailHtml(vv.cfg);
+            renderTarifImportPanel();
+        }
+
+        function exportTarifAktif() { exportTarifExcel(pickTarifVersion(getSelectedPeriode()).berlakuMulai); }
+
+        /* =========================================================================
+           RESTORE BACKUP
+           ========================================================================= */
+        let restoreObj = null, restoreBusy = false;
+
+        function validateBackupObj(o) {
+            if (!o || typeof o !== 'object') return 'Isi file kosong.';
+            if (o.app !== 'payroll-pam') return 'Ini bukan file backup aplikasi payroll ini (penanda "app" tidak sesuai).';
+            if (!Array.isArray(o.karyawan) || !Array.isArray(o.pinjaman) || !o.settings || typeof o.settings !== 'object') return 'Struktur backup tidak lengkap.';
+            for (const k of o.karyawan) { if (!k || !k.id || !k.data || typeof k.data !== 'object') return 'Ada data karyawan yang rusak di file backup.'; }
+            for (const p of o.pinjaman) { if (!p || !p.id || !p.data || typeof p.data !== 'object') return 'Ada data pinjaman yang rusak di file backup.'; }
+            return '';
+        }
+
+        function countBackup(o) {
+            let pay = 0, pes = 0, adaPes = false;
+            o.karyawan.forEach(k => { pay += Object.keys(k.payroll || {}).length; if (k.pesangon) { adaPes = true; pes += Object.keys(k.pesangon).length; } });
+            return { kary: o.karyawan.length, pay, pes, adaPes, pinj: o.pinjaman.length, set: Object.keys(o.settings || {}), audit: (o.audit_logs || []).length };
+        }
+
+        function handleRestoreFile(input) {
+            const f = input.files && input.files[0];
+            if (!f) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const o = JSON.parse(reader.result);
+                    const err = validateBackupObj(o);
+                    restoreObj = err ? null : o; renderRestorePanel(err, f.name);
+                } catch (e) { restoreObj = null; renderRestorePanel('File bukan JSON yang valid: ' + e.message, f.name); }
+            };
+            reader.readAsText(f);
+        }
+
+        function renderRestoreTab() { renderRestorePanel(); }
+
+        function renderRestorePanel(errMsg, namaFile) {
+            const box = document.getElementById('restore-panel');
+            if (errMsg) { box.innerHTML = `<div class="bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-700"><b>File "${esc(namaFile || '')}" tidak bisa dipakai:</b> ${esc(errMsg)}</div>`; return; }
+            if (!restoreObj) { box.innerHTML = ''; return; }
+            const o = restoreObj, c = countBackup(o);
+            const bPT = (o.settings && o.settings.direktur) || {};
+            const beda = bPT.npwpPemotong && globalDirektur.npwpPemotong && normalizeTin16(bPT.npwpPemotong) !== normalizeTin16(globalDirektur.npwpPemotong);
+            box.innerHTML = `
+                ${beda ? `<div class="bg-red-50 border-2 border-red-400 rounded-xl p-3 mb-3 text-sm text-red-800"><b>PERINGATAN: backup ini milik PT lain.</b><br>Backup: ${esc(bPT.namaPT || '-')} (NPWP ${esc(formatNPWPDisplay(bPT.npwpPemotong))})<br>Database sekarang: ${esc(namaPT())} (NPWP ${esc(formatNPWPDisplay(globalDirektur.npwpPemotong))})<br>Jangan lanjut bila Anda tidak yakin.</div>` : ''}
+                <div class="bg-slate-50 border rounded-xl p-3 text-xs mb-3">
+                    <p class="font-bold text-sm mb-1">Isi file backup</p>
+                    <p>Dibuat: <b>${esc(o.createdAt ? new Date(o.createdAt).toLocaleString('id-ID') : '-')}</b> · versi aplikasi ${esc(o.version || '-')} · PT: <b>${esc(bPT.namaPT || '-')}</b></p>
+                    <p>Karyawan: <b>${c.kary}</b> · Data gaji bulanan: <b>${c.pay}</b> · Pesangon: <b>${c.adaPes ? c.pes : 'tidak ada di backup ini'}</b> · Pinjaman: <b>${c.pinj}</b> · Pengaturan: <b>${esc(c.set.join(', ') || '-')}</b> · Audit log (tidak dipulihkan): <b>${c.audit}</b></p>
+                    <p class="text-slate-500">Database sekarang: ${globalKaryawan.length} karyawan.</p>
+                </div>
+                <p class="text-xs font-bold text-slate-700 mb-1">Yang dipulihkan</p>
+                <div class="space-y-1 mb-3 text-xs">
+                    <label class="flex items-center gap-2"><input type="checkbox" id="rs-kary" checked> Karyawan, data gaji bulanan, dan pesangon</label>
+                    <label class="flex items-center gap-2"><input type="checkbox" id="rs-pinj" checked> Pinjaman</label>
+                    <label class="flex items-center gap-2"><input type="checkbox" id="rs-set" checked> Pengaturan (Pengaturan PT dan Konfigurasi Tarif)</label>
+                </div>
+                <p class="text-xs font-bold text-slate-700 mb-1">Cara pemulihan</p>
+                <div class="space-y-2 mb-3 text-xs">
+                    <label class="flex items-start gap-2 p-2 border rounded-lg"><input type="radio" name="rs-mode" value="merge" checked class="mt-0.5"><span><b>Gabung (disarankan).</b> Data di backup menimpa data yang sama. Data yang tidak ada di backup tetap dibiarkan.</span></label>
+                    <label class="flex items-start gap-2 p-2 border rounded-lg border-red-200"><input type="radio" name="rs-mode" value="replace" class="mt-0.5"><span><b class="text-red-700">Ganti total.</b> Database dibuat sama persis dengan backup. Karyawan, gaji bulanan, pesangon, dan pinjaman yang tidak ada di backup akan DIHAPUS.</span></label>
+                </div>
+                <p class="text-[11px] text-slate-500 mb-3">Sebelum memulihkan, aplikasi otomatis mengunduh backup data saat ini sebagai pengaman. Simpan file itu.</p>
+                <button onclick="runRestore()" id="btn-run-restore" class="bg-red-600 hover:bg-red-700 text-white text-xs px-4 py-2 rounded-lg font-bold">Pulihkan Sekarang</button>
+                <p id="restore-status" class="text-xs text-slate-600 mt-2"></p>`;
+        }
+
+        async function runRestore() {
+            if (!restoreObj || restoreBusy) return;
+            const o = restoreObj, c = countBackup(o);
+            const chk = id => { const el = document.getElementById(id); return !!(el && el.checked); };
+            const opt = { kary: chk('rs-kary'), pinj: chk('rs-pinj'), set: chk('rs-set') };
+            const modeEl = document.querySelector('input[name="rs-mode"]:checked');
+            const mode = modeEl ? modeEl.value : 'merge';
+            if (!opt.kary && !opt.pinj && !opt.set) { alert('Pilih minimal satu bagian yang dipulihkan.'); return; }
+            const bPT = (o.settings && o.settings.direktur) || {};
+            const beda = bPT.npwpPemotong && globalDirektur.npwpPemotong && normalizeTin16(bPT.npwpPemotong) !== normalizeTin16(globalDirektur.npwpPemotong);
+            const ringkas = `Pulihkan dari backup ${o.createdAt ? new Date(o.createdAt).toLocaleString('id-ID') : ''}\nPT di backup: ${bPT.namaPT || '-'}${beda ? '  (BERBEDA dengan database ini!)' : ''}\nCara: ${mode === 'replace' ? 'GANTI TOTAL (data di luar backup dihapus)' : 'Gabung'}\nBagian: ${[opt.kary && 'karyawan/gaji/pesangon', opt.pinj && 'pinjaman', opt.set && 'pengaturan'].filter(Boolean).join(', ')}\n\nKetik PULIHKAN untuk melanjutkan:`;
+            if (prompt(ringkas) !== 'PULIHKAN') { alert('Dibatalkan. Tidak ada data yang berubah.'); return; }
+            if (mode === 'replace' && prompt('Mode GANTI TOTAL akan menghapus data yang tidak ada di backup. Ketik GANTI untuk memastikan:') !== 'GANTI') { alert('Dibatalkan. Tidak ada data yang berubah.'); return; }
+            restoreBusy = true;
+            const btn = document.getElementById('btn-run-restore'); if (btn) btn.disabled = true;
+            const status = t => { const el = document.getElementById('restore-status'); if (el) el.innerText = t; };
+            try {
+                status('Mengunduh backup data saat ini sebagai pengaman...');
+                const okBackup = await downloadBackup(true);
+                if (!okBackup) { alert('Backup pengaman gagal diunduh, pemulihan dibatalkan. Tidak ada data yang berubah.'); return; }
+                const ops = [];
+                if (opt.kary) {
+                    o.karyawan.forEach(k => {
+                        const kr = db.collection('karyawan').doc(k.id);
+                        ops.push({ t: 'set', ref: kr, data: k.data });
+                        Object.entries(k.payroll || {}).forEach(([pid, pd]) => ops.push({ t: 'set', ref: kr.collection('payroll').doc(pid), data: pd }));
+                        Object.entries(k.pesangon || {}).forEach(([pid, pd]) => ops.push({ t: 'set', ref: kr.collection('pesangon').doc(pid), data: pd }));
+                    });
+                }
+                if (opt.pinj) o.pinjaman.forEach(p => ops.push({ t: 'set', ref: db.collection('pinjaman').doc(p.id), data: p.data }));
+                if (opt.set) Object.entries(o.settings || {}).forEach(([id, d]) => ops.push({ t: 'set', ref: db.collection('settings').doc(id), data: d }));
+                    let nHapus = 0;
+                if (mode === 'replace' && opt.kary) {
+                    status('Memeriksa data yang akan dihapus...');
+                    const byId = {}; o.karyawan.forEach(k => { byId[k.id] = k; });
+                    const snap = await db.collection('karyawan').get();
+                    for (const d of snap.docs) {
+                        const bk = byId[d.id];
+                        for (const sub of ['payroll', 'pesangon']) {
+                            if (sub === 'pesangon' && !c.adaPes) continue; // backup lama tanpa pesangon: jangan hapus pesangon yang ada
+                            const ss = await d.ref.collection(sub).get();
+                            ss.docs.forEach(x => { if (!bk || !Object.prototype.hasOwnProperty.call(bk[sub] || {}, x.id)) { ops.push({ t: 'delete', ref: x.ref }); nHapus++; } });
+                        }
+                        if (!bk) { ops.push({ t: 'delete', ref: d.ref }); nHapus++; }
+                    }
+                }
+                if (mode === 'replace' && opt.pinj) {
+                    const ids = new Set(o.pinjaman.map(p => p.id));
+                    const snap = await db.collection('pinjaman').get();
+                    snap.docs.forEach(d => { if (!ids.has(d.id)) { ops.push({ t: 'delete', ref: d.ref }); nHapus++; } });
+                }
+                for (let i = 0; i < ops.length; i += 400) {
+                    const batch = db.batch();
+                    ops.slice(i, i + 400).forEach(op => { if (op.t === 'set') batch.set(op.ref, op.data); else batch.delete(op.ref); });
+                    await batch.commit();
+                    status(`Memulihkan... ${Math.min(i + 400, ops.length)} dari ${ops.length} operasi`);
+                }
+                await logAudit('RESTORE_BACKUP', `Restore (${mode}) dari backup ${o.createdAt || ''}: ${ops.length - nHapus} ditulis, ${nHapus} dihapus`);
+                status(`Selesai. ${ops.length - nHapus} data ditulis, ${nHapus} data dihapus.`);
+                tarifLoaded = false;
+                await loadGlobalData();
+                alert(`Pemulihan selesai.\n${ops.length - nHapus} data ditulis, ${nHapus} data dihapus.\n\nTekan Ctrl+F5 untuk memuat ulang halaman.`);
+            } catch (err) {
+                console.error(err);
+                status('GAGAL: ' + err.message);
+                alert('Pemulihan terhenti karena error:\n' + err.message + '\n\nSebagian data mungkin sudah tertulis. Backup pengaman sudah terunduh. Ulangi pemulihan dengan mode Gabung untuk melengkapi.');
+            } finally { restoreBusy = false; if (btn) btn.disabled = false; }
+        }
+
 
 
         function getMaxDasarJp(periode) {
@@ -1328,6 +1883,7 @@
 
         function calcPeriod(k, periode, customPayroll = null) {
             const per = normalizePeriode(periode);
+            useTarif(per);
             const p = normPayroll(customPayroll || getPayrollData(k.id));
             const lepas = k.jenis === 'LEPAS';
             const gp = p.gajiPokok;
@@ -1414,7 +1970,8 @@
 
         // ---------- PPh 21 Pesangon (hanya hitung, tidak disimpan) ----------
 
-        function calcPesangon(bruto) {
+        function calcPesangon(bruto, periode) {
+            useTarif(periode || getSelectedPeriode());
             const b = Math.max(0, Number(bruto) || 0);
             const rows = PESANGON_LAYERS.map((L, i) => {
                 const nominal = i === 0 ? Math.min(b, L.max) : Math.max(0, Math.min(b - L.min, L.max - L.min));
@@ -1455,7 +2012,7 @@
             if (!periode) { alert('Isi Periode.'); return; }
             if (!tanggal) { alert('Isi Tanggal Pembayaran.'); return; }
             if (normalizeTin16(k.npwp || k.nik || '').length !== 16) { alert('NPWP/NIK pajak karyawan harus 16 digit. Perbaiki di Data Karyawan dulu.'); return; }
-            const r = calcPesangon(bruto);
+            const r = calcPesangon(bruto, periode);
             const ref = db.collection('karyawan').doc(id).collection('pesangon').doc(periode);
             try {
                 const ex = await ref.get();
@@ -1523,7 +2080,7 @@
         function renderPesangon() {
             fitPesangonSheet();
             const rp = v => `Rp ${formatRibuan(v)}`;
-            const r = calcPesangon(cleanNumber(document.getElementById('pes-bruto').value));
+            const r = calcPesangon(cleanNumber(document.getElementById('pes-bruto').value), document.getElementById('pes-periode').value);
             const val = id => document.getElementById(id).value.trim();
             const set = (id, t) => { document.getElementById(id).innerText = t; };
             set('ps-nama', val('pes-nama') || '-'); set('ps-nik', val('pes-nik') || '-'); set('ps-jabatan', val('pes-jabatan') || '-');
@@ -1624,6 +2181,8 @@
             if (tabId === 'pph-akhir') renderPphAkhirTahunTable();
             if (tabId === 'slip') renderSlipGaji();
             if (tabId === 'audit') renderAuditLogs();
+            if (tabId === 'tarif') renderTarifTab();
+            if (tabId === 'restore') renderRestoreTab();
         }
 
         async function logAudit(action, detail) {
@@ -1640,7 +2199,9 @@
                 const pay = await db.collection('karyawan').doc(doc.id).collection('payroll').get();
                 const payroll = {};
                 pay.forEach(p => { payroll[p.id] = p.data(); });
-                out.karyawan.push({ id: doc.id, data: doc.data(), payroll });
+                const pesangon = {};
+                try { const ps = await db.collection('karyawan').doc(doc.id).collection('pesangon').get(); ps.forEach(p => { pesangon[p.id] = p.data(); }); } catch (e) { console.warn('Pesangon tidak ikut backup:', e); }
+                out.karyawan.push({ id: doc.id, data: doc.data(), payroll, pesangon });
             }
             const pj = await db.collection('pinjaman').get();
             pj.forEach(d => out.pinjaman.push({ id: d.id, data: d.data() }));
@@ -1680,6 +2241,7 @@
             const seq = ++loadSeq;
             const periode = getSelectedPeriode();
             annualCache = {};
+            if (!tarifLoaded) await loadTarifConfig(); else useTarif(periode);
             const karySnap = await db.collection('karyawan').get();
             globalKaryawan = karySnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
             globalKaryawan.sort((a, b) => (a.nama || '').trim().toUpperCase().localeCompare((b.nama || '').trim().toUpperCase(), 'id', { sensitivity: 'base' }));
@@ -1732,6 +2294,7 @@
             renderKaryawanTable(); renderGajiTable(); renderPinjamanTable(); renderLaporPPhTable(); renderDashboard(); populateDropdowns();
             if (activeTab === 'slip') renderSlipGaji();
             if (activeTab === 'pph-akhir') renderPphAkhirTahunTable();
+            if (activeTab === 'tarif') renderTarifTab();
         }
 
         // ---------- Dashboard ----------
@@ -2443,6 +3006,7 @@
                                 const mnum = Number(periodeMonth.substring(5, 7));
                                 if (mnum < employment.startMonth || mnum > employment.endMonth) return;
                                 const p = doc.data();
+                                useTarif(periodeMonth);
                                 const pn = normPayroll(p);
                                 const gp = pn.gajiPokok;
                                 const tk = getBpjsTkComponents(k, periodeMonth, p);
@@ -2466,6 +3030,7 @@
             Object.entries(annualMap).forEach(([id, aData]) => {
                 const k = globalKaryawan.find(x => x.id === id);
                 if (!k) return;
+                useTarif(aData.lastTaxMonth);
                 aData.monthlyRecords.sort((a, b) => a.periode.localeCompare(b.periode));
                 for (let m = aData.startMonth; m <= aData.endMonth; m++) {
                     const per = `${year}-${String(m).padStart(2, '0')}`;
@@ -2488,11 +3053,13 @@
 
                 let priorPph = 0, priorBrutoPajak = 0, priorBpjsKary = 0;
                 priorRecords.forEach(rec => {
+                    useTarif(rec.periode);
                     const calc = calculatePajakKaryawan(k.ptkp, rec.brutoPajakDasar, metode);
                     rec.pph21 = rec.storedPph !== null ? rec.storedPph : calc.pph21;
                     rec.brutoPajakFinal = rec.storedBruto !== null ? rec.storedBruto : calc.brutoPajakFinal;
                     priorPph += rec.pph21; priorBrutoPajak += rec.brutoPajakFinal; priorBpjsKary += rec.bpjsKaryawanBulan;
                 });
+                useTarif(aData.lastTaxMonth);
 
                 if (!last) {
                     aData.brutoSetahun = priorBrutoPajak; aData.bpjsKarySetahun = priorBpjsKary;
@@ -2567,6 +3134,7 @@
             let html = '';
             employees.forEach(k => {
                 const aData = annualMap[k.id];
+                useTarif(aData.lastTaxMonth);
                 const ptkpAnnual = PTKP_DICT[k.ptkp] || 54000000;
                 const pph21MasaTerakhir = aData.pph21MasaTerakhir;
                 const gu = (k.pajakMetode || 'NET') === 'GROSS_UP';
@@ -2614,6 +3182,7 @@
 
         async function exportToCoretaxXML() {
             const periode = getSelectedPeriode();
+            useTarif(periode);
             const [year, month] = periode.split('-');
             const { npwp: npwpPemotong, nitku: nitkuPemotong } = getPemotongBulanan();
             if (npwpPemotong.length !== 16) { alert('NPWP PT belum diisi atau belum 16 digit. Isi dulu di menu Pengaturan PT.'); return; }
@@ -2665,6 +3234,7 @@
 
         async function exportBp21XML() {
             const periode = getSelectedPeriode();
+            useTarif(periode);
             const [year, month] = periode.split('-');
             const { npwp: npwpPemotong, nitku: nitkuPemotong } = getPemotongBulanan();
             if (npwpPemotong.length !== 16) { alert('NPWP PT belum diisi atau belum 16 digit. Isi dulu di menu Pengaturan PT.'); return; }
@@ -2761,7 +3331,7 @@
                     "Bruto Pemberi Kerja Ini": Math.round(a.brutoSetahun), "Biaya Jabatan": Math.round(a.biayaJabatanSetahun),
                     "Iuran Pensiun/JHT/JP Karyawan": Math.round(a.bpjsKarySetahun), "Neto Pemberi Kerja Ini": Math.round(a.netoSaatIni),
                     "Neto Pemberi Kerja Lama": Math.round(a.netoPrev), "Neto Setahun": Math.round(a.netoSetahun),
-                    "PTKP": PTKP_DICT[k.ptkp] || 54000000, "PKP": Math.round(a.pkpMasa),
+                    "PTKP": (useTarif(a.lastTaxMonth), PTKP_DICT[k.ptkp] || 54000000), "PKP": Math.round(a.pkpMasa),
                     "PPh 21 Terutang (Pasal 17)": a.finalPayrollMissing ? '' : Math.round(a.pph21TerutangBagianTahun),
                     "PPh 21 Dipotong Pemberi Kerja Lama": Math.round(a.pphPrev),
                     "Tunjangan PPh 21 Jan-Sebelum Masa Terakhir (Gross-Up)": (k.pajakMetode || 'NET') === 'GROSS_UP' ? Math.round(a.tunjPphJanNov || 0) : '',
