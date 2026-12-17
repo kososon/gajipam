@@ -3044,11 +3044,11 @@
                 const hasPrev = !!prev && (prev.neto > 0 || prev.pph21 > 0 || prev.bruto > 0);
                 const netoPrev = hasPrev ? prev.neto : 0;
                 const pphPrev = hasPrev ? prev.pph21 : 0;
-                const biayaJabatanPrev = hasPrev ? prev.biayaJabatan : 0;
                 aData.netoPrev = netoPrev; aData.pphPrev = pphPrev;
                 const annualizePartYear = k.pajakSubjektifBagianTahun === true && !(hasPrev && prev.masaBulan > 0);
                 const ptkp = PTKP_DICT[k.ptkp] || 54000000;
-                const bjCap = Math.max(0, BIAYA_JABATAN_MAX_TAHUN - biayaJabatanPrev);
+                // PMK 168/2023 Pasal 10 ayat (3): biaya jabatan dihitung terpisah di tiap pemberi kerja; plafon Rp 6 juta TIDAK dikurangi biaya jabatan pemberi kerja lama.
+                const bjCap = BIAYA_JABATAN_MAX_TAHUN;
                 const hitungBiayaJabatan = (bruto, bulan) => Math.min(bruto * BIAYA_JABATAN_RATE, bulan * BIAYA_JABATAN_MAX_BULAN, bjCap);
 
                 let priorPph = 0, priorBrutoPajak = 0, priorBpjsKary = 0;
