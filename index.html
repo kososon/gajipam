@@ -3107,7 +3107,7 @@
                 if (metode === 'GROSS_UP') {
                     aData.tunjPphJanNov = priorPph;
                     aData.tunjPphMasaTerakhir = last.pph21;
-                    aData.tunjPphSetahun = priorPph + last.pph21;
+                    aData.tunjPphSetahun = priorPph + Math.max(0, last.pph21); // koreksi negatif tidak dikurangkan (Coretax tidak menerima minus)
                     aData.kelebihanKePerusahaan = last.pph21 < -0.5 ? Math.abs(last.pph21) : 0;
                 }
                 aData.brutoPajakMasaTerakhir = last.brutoPajakFinal;
@@ -3413,7 +3413,9 @@
                     premi += Number(rec.premi) || 0;
                 });
                 const metode = k.pajakMetode || 'NET';
-                const tunjPph = metode === 'GROSS_UP' ? Math.max(0, a.brutoSetahun - (gaji + lain + tantiem + premi)) : 0;
+                // Tunjangan PPh 21 setahun = total tunjangan Jan-Nov + koreksi Desember HANYA jika positif.
+                // Koreksi negatif (lebih bayar) tidak dikurangkan di BPA1 karena Coretax tidak menerima nilai minus.
+                const tunjPph = metode === 'GROSS_UP' ? Math.max(0, (a.tunjPphJanNov || 0) + Math.max(0, a.tunjPphMasaTerakhir || 0)) : 0;
                 const masa = a.masaKerjaAktif;
                 let status = 'PartialYear', nMonths = 0;
                 if (a.annualizePartYear && masa < 12) { status = 'Annualized'; nMonths = masa; }
